@@ -188,8 +188,9 @@ const stream = (S, ...labels) =>
 const boost = (p, I) => (I <= 1 ? clamp01(p * I) : 1 - Math.pow(1 - clamp01(p), I));
 /* a track the scrambler may change: not switched off on the timeline and not frozen */
 const isOn = (S, tr) => !S.off.has(tr.key) && !tr.frozen;
-/* the most pieces one track may hold before chopping stops */
-const MAXP = 6000;
+/* The most pieces one track may hold before chopping stops. Floods of clips are a suspect
+   (unconfirmed in Live) for sets that crash mid-playback; no fixture's heavy run passes ~1,400. */
+const MAXP = 2000;
 /* The shortest loop extend gives warped audio, in beats (a 1/16 note). Each warped audio clip
    runs its own time-stretching, and floods of 1/32-note audio loops are a suspect (unconfirmed
    in Live) for sets that crash mid-playback. MIDI loops may still go down to the grid. */
