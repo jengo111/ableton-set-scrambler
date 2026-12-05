@@ -185,6 +185,10 @@ const stream = (S, ...labels) =>
 const isOn = (S, tr) => !S.off.has(tr.key) && !tr.frozen;
 /* the most pieces one track may hold before chopping stops */
 const MAXP = 6000;
+/* The shortest loop extend gives warped audio, in beats (a 1/16 note). Each warped audio clip
+   runs its own time-stretching, and floods of 1/32-note audio loops are a suspect (unconfirmed
+   in Live) for sets that crash mid-playback. MIDI loops may still go down to the grid. */
+const MIN_AUDIO_LOOP = 0.25;
 /* Piece flags (P.f) say what happened to a piece. Only MOVED and JUMPED are drawn today. */
 const FLAG = { MOVED: 1, EXTENDED: 2, TRIMMED: 4, CHOPPED: 8, REPEATED: 16, JUMPED: 64 };
 /* Overlap priority (P.pri). Where pieces overlap, paint() keeps the higher priority, then the later
@@ -314,12 +318,18 @@ function makePlan(M, S) {
       ps = ps.map((P) => {
         if (P.c.locked || !al.gate(p, P.a)) return P;
         const nd = Math.max(P.d + g, Math.round((P.d * (1 + al.u() * (S.ext.max - 1))) / g) * g);
-        const fb = Math.min(
+        let fb = Math.min(
           P.d,
           Math.max(g, Math.round((g + (P.d - g) * S.ext.loop * (0.25 + 0.75 * al.u())) / g) * g),
         );
+        const minLoop = P.c.midi ? 0 : MIN_AUDIO_LOOP;
+        if (P.c.loopable && fb < minLoop) {
+          if (P.d < minLoop - 1e-9) return P;
+          fb = minLoop;
+        }
         const Q = P.c.loopable ? loopify(P, fb, nd) : extendRaw(P, nd);
-        if (!Q) return P;
+        // loopify shortens the loop when the piece starts near the end of its content
+        if (!Q || (Q.on && Q.le - Q.ls < minLoop * Q.k - 1e-9)) return P;
         Q.f |= FLAG.EXTENDED;
         Q.pri = Math.max(P.pri, PRI.EXTENDED);
         T.ext++;
