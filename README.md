@@ -4,7 +4,7 @@ Chop, scramble, stretch and shuffle the arrangement of an Ableton Live set (Live
 
 ## Use it
 
-Open `app/index.html` in a browser, drop an `.als` on the page, adjust the settings and download. Save the result **inside the original project folder**, next to your set, so Live finds the samples. Keep your original set: results haven't been verified in Live by the developers.
+Open the app at [jengo111.github.io/ableton-set-scrambler/app](https://jengo111.github.io/ableton-set-scrambler/app/) (or `app/index.html` from a local copy), drop an `.als` on the page, adjust the settings and download. Save the result **inside the original project folder**, next to your set, so Live finds the samples. Keep your original set: results haven't been verified in Live by the developers.
 
 ## Develop
 
