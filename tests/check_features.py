@@ -35,8 +35,11 @@ def kind(p):
     return 'enum' if it else 'other'
 TAG={'float':'FloatEvent','bool':'BoolEvent','enum':'EnumEvent'}
 def rng(p):
+    """stored range, low end first (some are stored max-first); None when absent or Min equals Max"""
     r=p.find('MidiControllerRange')
-    return (float(r.find('Min').get('Value')),float(r.find('Max').get('Value'))) if r is not None else None
+    if r is None: return None
+    a,b=float(r.find('Min').get('Value')),float(r.find('Max').get('Value'))
+    return (min(a,b),max(a,b)) if a!=b else None
 def isdev(e): return e.getparent() is not None and e.getparent().tag=='Devices' and e.getparent().getparent() is not None and e.getparent().getparent().tag in CHAIN
 def badvals(T,major):
     """automation value/type problems on one track, as a set of strings"""

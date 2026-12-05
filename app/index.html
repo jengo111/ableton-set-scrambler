@@ -459,24 +459,30 @@ function songSpan(M, plan) {
   });
   return Math.ceil(e / 4) * 4;
 }
-const hasRange = (info) =>
-  Number.isFinite(info.min) && Number.isFinite(info.max) && info.max > info.min;
+/* A parameter's stored MidiControllerRange as [low, high]. Some are stored high-first (Glue
+   Compressor's Threshold is Min 0, Max -30), so the ends are sorted. null when Min equals Max:
+   some plugin parameters are stored with both at 0, which says nothing about what they accept. */
+const storedRange = (info) =>
+  Number.isFinite(info.min) && Number.isFinite(info.max) && info.max !== info.min
+    ? [Math.min(info.min, info.max), Math.max(info.min, info.max)]
+    : null;
+const hasRange = (info) => !!storedRange(info);
+/* The span automation may use: the stored range, else the span the existing breakpoints and
+   resting value already cover. null when neither gives a span. Never widen a flat curve into a
+   made-up range: on a parameter without a known range that can write values it never accepts. */
 function rangeOf(info, pts) {
-  if (hasRange(info)) return [info.min, info.max];
-  const vs = (pts || []).map((p) => +p.v).concat(Number.isFinite(info.manual) ? [info.manual] : []);
-  let lo = Math.min(...vs),
+  const r = storedRange(info);
+  if (r) return r;
+  const vs = (pts || []).map((p) => +p.v).concat(Number.isFinite(info.manual) ? [info.manual] : []),
+    lo = Math.min(...vs),
     hi = Math.max(...vs);
-  if (!(hi > lo)) {
-    const c = Number.isFinite(lo) ? lo : 0;
-    lo = c - 1;
-    hi = c + 1;
-  }
-  return [lo, hi];
+  return hi > lo ? [lo, hi] : null;
 }
 function enumVals(info, pts) {
-  if (hasRange(info) && info.max - info.min <= 128) {
+  const r = storedRange(info);
+  if (r && r[1] - r[0] <= 128) {
     const a = [];
-    for (let v = Math.ceil(info.min); v <= info.max; v++) a.push(v);
+    for (let v = Math.ceil(r[0]); v <= r[1]; v++) a.push(v);
     return a;
   }
   const s = new Set((pts || []).map((p) => Math.round(p.v)));
@@ -489,7 +495,9 @@ function genPts(al, info, A, span, I, ex) {
     b = [0, ...cuts, span],
     out = [],
     dep = clamp01(A.depth * I);
-  const [lo, hi] = rangeOf(info, ex),
+  // callers only generate floats that have a range; the fallback keeps a switch at its resting value
+  const rest = Number.isFinite(info.manual) ? info.manual : 0,
+    [lo, hi] = rangeOf(info, ex) || [rest, rest],
     vals = info.kind === 'enum' ? enumVals(info, ex) : null,
     man =
       info.kind === 'bool'
@@ -527,7 +535,9 @@ function mutPts(al, info, A, orig, span, I) {
       v: al.u() < dep && vals.length ? vals[Math.floor(al.u() * vals.length)] : p.v,
     }));
   }
-  const [lo, hi] = rangeOf(info, orig),
+  const r = rangeOf(info, orig);
+  if (!r) return orig.map((p) => ({ t: p.t, v: p.v }));
+  const [lo, hi] = r,
     cl = (v) => Math.max(lo, Math.min(hi, v)),
     j = () => (al.u() * 2 - 1) * dep * (hi - lo) * 0.5,
     out = orig.map((p) => ({ t: p.t, v: cl(p.v + j()) }));
@@ -550,9 +560,10 @@ function curveFor(info, ex, S, span) {
   if (A.mode === 'mutate' && !has) return null;
   if (A.mode === 'generate' || !has) {
     if (info.kind === 'enum' && enumVals(info, ex).length < 2) return null;
-    if (info.kind === 'float' && !hasRange(info) && !has) return null;
+    if (info.kind === 'float' && !rangeOf(info, ex)) return null;
     return { pts: genPts(al, info, A, span, S.intensity, ex), how: 'gen' };
   }
+  if (info.kind === 'float' && !rangeOf(info, ex)) return null;
   return { pts: mutPts(al, info, A, ex, span, S.intensity), how: 'mut' };
 }
 function tempoCurve(M, S, span, ex) {
@@ -1051,7 +1062,12 @@ function autoPreview(M, S, plan) {
       if (c.how === 'gen') out.gen++;
       else out.mut++;
       if (out.lanes.length < 7) {
-        const [lo, hi] = info.kind === 'bool' ? [0, 1] : rangeOf(info, info.points);
+        // drawing only: a flat lane gets a band around its value so it shows mid-height
+        const v0 = c.pts.length ? +c.pts[0].v : 0,
+          [lo, hi] =
+            info.kind === 'bool'
+              ? [0, 1]
+              : rangeOf(info, c.pts.concat(info.points || [])) || [v0 - 1, v0 + 1];
         out.lanes.push({
           name: info.name,
           note: `${info.device} · ${tr.name}`,
