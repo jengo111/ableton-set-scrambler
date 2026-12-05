@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ableton Set Scrambler</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a circuit-bent studio toy. Playful words, exact numbers, and only the care needed to keep the set openable.
+   IDEA: Live's own Arrangement View mid-meltdown. The page is a glitch box whose screen is your timeline.
+   PICTURE: the arrangement drawn large, with the original clips as ghost outlines and the scrambled pieces on top in Live's clip colours.
+   COLOUR and TYPE: a white desk, a Live-charcoal stage, the clip palette for colour and record-arm red as the one accent. Archivo, widened for headings.
+   LAYOUT: modest title, then a full-bleed dark stage with the timeline and chain diffs, then three control columns that stack below 900px.
+   Shared styles come from als-kit.js; only what is particular to this tool lives here. */
+.ctl .cols{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr)}
+.chains{margin-top:22px}.chains h2{font-size:18px;margin:0 0 8px;font-weight:700}.chains h2 small{font-weight:400;color:#a7a6a1;font-size:14px}
+.chains details summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:#c9c8c3;font-size:14px;font-weight:600;border-top:1px solid #2e2e31}
+.ch{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:4px 16px;padding:9px 0;border-top:1px solid #2e2e31;font-size:14px}
+.ch .who{color:#c9c8c3}.ch .who small{display:block;color:#85847f;font-size:13px}
+.devs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.dev{background:#2e2e31;border-radius:4px;padding:3px 8px;white-space:nowrap}.dev sup{color:var(--acc);font-weight:700;margin-left:3px}
+.dev.fix{background:#3a3a3e;outline:1px dashed #6a6a6e}.arrow{color:#6d6c68}
+.pa{padding-top:8px}.pacols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+.pbar input[type=search]{font:inherit;font-size:16px;flex:1 1 220px;min-height:44px;padding:0 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.btn.pick{background:var(--card);color:var(--ink);font-weight:600;font-size:14px;padding:0 12px}.btn.pick:hover{background:light-dark(#ebebe7,#222226)}
+.psum{font-size:14px;color:var(--mute);margin:10px 0 8px}
+.picker{max-height:540px;overflow:auto;border:1.5px solid var(--line);border-radius:10px;padding:2px 14px}
+.ptrack{border-bottom:1px solid var(--line)}.ptrack:last-child{border-bottom:0}
+.ptrack>summary{min-height:46px;display:flex;align-items:center;gap:8px;cursor:pointer;font-size:15px}
+.ptrack>summary small,.pdh small,.prm small{color:var(--mute);font-weight:400;font-size:13px}
+.pdev{padding:2px 0 6px 16px;border-top:1px dashed var(--line)}
+.pdh{display:flex;align-items:center;gap:10px;min-height:42px;cursor:pointer;font-size:15px}
+.pdev details>summary{font-size:13px;color:var(--mute);cursor:pointer;min-height:32px;display:flex;align-items:center;margin-left:28px}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:0 16px;margin-left:28px}.plist.flat{margin:6px 0}
+.prm{display:flex;align-items:center;gap:8px;min-height:36px;font-size:14px;cursor:pointer}
+.prm i{font-style:normal;font-size:11px;font-weight:600;padding:1px 7px;border-radius:9px;background:light-dark(#e6f4ea,#1b3224);color:light-dark(#1d6b3d,#8fe0ae);margin-left:auto;white-space:nowrap}
+.prm.off{opacity:.55;cursor:not-allowed}.prm.off i{background:var(--card);color:var(--mute)}
+.pdh input,.prm input{accent-color:var(--acc);width:18px;height:18px;flex:none}
+.dev.dup{background:#2b1d17;outline:1px solid var(--acc)}.dev.dup small{color:var(--acc);margin-left:5px;font-size:11px;font-weight:700}
+@media(max-width:900px){.pacols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.ctl .cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.ch{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Scramble your Ableton set</h1>
+  <p class="lede">Drop in an .als and it chops, scatters, stretches and trims your arrangement clips, then scrambles, duplicates and re-automates device chains, bends MIDI notes and pushes the tempo around. Pick one of eight ways to roll the dice. The result still opens in Live, and your original file is never touched.</p>
+</div></header>
+
+<section id="stage"></section>
+
+<section class="band ctl" aria-label="Scrambler settings"><div class="wrap cols">
+  <div>
+    <h2>Algorithm</h2>
+    <p class="sub">What drives every decision: where the cuts fall, which pieces move and how far. Each strip shows how it slices four bars.</p>
+    <div id="algs"></div>
+    <div id="paramrow"></div>
+    <label class="field" for="seed">Seed: the same seed and settings always give the same result</label>
+    <div class="row"><input type="text" id="seed" data-k="seed" spellcheck="false" autocomplete="off"><button type="button" class="btn dice" data-reroll>Reroll</button></div>
+  </div>
+
+  <div>
+    <h2>Clip mutations</h2>
+    <p class="sub">Applied in this order to every arrangement clip on the tracks you leave on.</p>
+    <fieldset class="box" data-op="chop"><legend></legend>
+      <div class="hd"><div><h3>Chop</h3><p>Slice clips on the grid</p></div><label class="sw"><input type="checkbox" data-k="chop.on" aria-label="Chop on"><span></span></label></div>
+      <label class="sl"><span>Cut density</span><output></output><input type="range" min="0" max="100" data-k="chop.amt" data-f="pct"></label>
+      <label class="sl"><span>Scramble slice order</span><output></output><input type="range" min="0" max="100" data-k="chop.scr" data-f="pct"></label>
+      <label class="sl"><span>Repeat previous slice</span><output></output><input type="range" min="0" max="100" data-k="chop.rep" data-f="pct"></label>
+      <label class="sl"><span>Drop slices</span><output></output><input type="range" min="0" max="100" data-k="chop.drop" data-f="pct"></label>
+    </fieldset>
+    <fieldset class="box" data-op="trim"><legend></legend>
+      <div class="hd"><div><h3>Shorten</h3><p>Trim heads and tails</p></div><label class="sw"><input type="checkbox" data-k="trim.on" aria-label="Shorten on"><span></span></label></div>
+      <label class="sl"><span>Chance per piece</span><output></output><input type="range" min="0" max="100" data-k="trim.amt" data-f="pct"></label>
+      <label class="sl"><span>Most it can cut</span><output></output><input type="range" min="5" max="95" data-k="trim.max" data-f="pct"></label>
+    </fieldset>
+    <fieldset class="box" data-op="ext"><legend></legend>
+      <div class="hd"><div><h3>Extend</h3><p>Loop a fragment past its end</p></div><label class="sw"><input type="checkbox" data-k="ext.on" aria-label="Extend on"><span></span></label></div>
+      <label class="sl"><span>Chance per piece</span><output></output><input type="range" min="0" max="100" data-k="ext.amt" data-f="pct"></label>
+      <label class="sl"><span>Stretch up to</span><output></output><input type="range" min="125" max="800" step="25" data-k="ext.max" data-f="mul"></label>
+      <label class="sl"><span>Loop size: stutter to whole piece</span><output></output><input type="range" min="0" max="100" data-k="ext.loop" data-f="pct"></label>
+    </fieldset>
+    <fieldset class="box" data-op="disp"><legend></legend>
+      <div class="hd"><div><h3>Disperse</h3><p>Scatter pieces along the track</p></div><label class="sw"><input type="checkbox" data-k="disp.on" aria-label="Disperse on"><span></span></label></div>
+      <label class="sl"><span>Chance per piece</span><output></output><input type="range" min="0" max="100" data-k="disp.amt" data-f="pct"></label>
+      <label class="sl"><span>Range, either way</span><output></output><input type="range" min="25" max="3200" step="25" data-k="disp.range" data-f="bars"></label>
+      <label class="chk lt"><input type="checkbox" data-k="disp.cross"> Jump to other tracks of the same type</label>
+      <label class="sl" data-dep="disp.cross"><span>Chance a scattered piece jumps</span><output></output><input type="range" min="0" max="100" data-k="disp.jump" data-f="pct"></label>
+      <p class="hint" data-dep="disp.cross">Audio lands on audio tracks and MIDI on MIDI tracks. Pieces that jump lose their clip envelopes, because those point at the old track's devices.</p>
+    </fieldset>
+    <fieldset class="box" data-op="notes"><legend></legend>
+      <div class="hd"><div><h3>MIDI notes</h3><p>Bend the notes inside MIDI clips</p></div><label class="sw"><input type="checkbox" data-k="notes.on" aria-label="MIDI notes on"><span></span></label></div>
+      <label class="sl"><span>Pitch shifts</span><output></output><input type="range" min="0" max="100" data-k="notes.pitch" data-f="pct"></label>
+      <label class="sl"><span>Shift range, up or down</span><output></output><input type="range" min="1" max="24" data-scale="1" data-k="notes.range" data-f="semi"></label>
+      <label class="sl"><span>Octave jumps</span><output></output><input type="range" min="0" max="100" data-k="notes.oct" data-f="pct"></label>
+      <label class="sl"><span>Velocity spread</span><output></output><input type="range" min="0" max="100" data-k="notes.vel" data-f="pct"></label>
+      <label class="sl"><span>Timing nudges on the grid</span><output></output><input type="range" min="0" max="100" data-k="notes.time" data-f="pct"></label>
+      <label class="sl"><span>Length changes</span><output></output><input type="range" min="0" max="100" data-k="notes.len" data-f="pct"></label>
+      <label class="sl"><span>Drop notes</span><output></output><input type="range" min="0" max="100" data-k="notes.drop" data-f="pct"></label>
+      <label class="sl"><span>Ratchets: split a note into 2–4 hits</span><output></output><input type="range" min="0" max="100" data-k="notes.rat" data-f="pct"></label>
+      <p class="hint">Every slice of a chopped clip gets its own variation. Clips with MPE or probability groups keep every note: only pitch, timing, length and velocity change.</p>
+    </fieldset>
+  </div>
+
+  <div>
+    <h2>Chains, automation, grid</h2>
+    <p class="sub">On MIDI chains the instrument stays put, so MIDI effects stay before it and audio effects after.</p>
+    <fieldset class="box" data-op="dev"><legend></legend>
+      <div class="hd"><div><h3>Reorder chains</h3><p>Shuffle effect order</p></div><label class="sw"><input type="checkbox" data-k="dev.on" aria-label="Reorder chains on"><span></span></label></div>
+      <label class="sl"><span>Chance per chain</span><output></output><input type="range" min="0" max="100" data-k="dev.amt" data-f="pct"></label>
+      <div aria-label="Reorder mode" style="margin:6px 0 8px" id="devmode"></div>
+    </fieldset>
+    <fieldset class="box" data-op="dup"><legend></legend>
+      <div class="hd"><div><h3>Duplicate devices</h3><p>Copy a device, a pair or a triplet in place</p></div><label class="sw"><input type="checkbox" data-k="dup.on" aria-label="Duplicate devices on"><span></span></label></div>
+      <label class="sl"><span>Chance per chain</span><output></output><input type="range" min="0" max="100" data-k="dup.amt" data-f="pct"></label>
+      <span class="field">What to copy</span><div id="dupgroup"></div>
+      <label class="sl" style="margin-top:6px"><span>Copies, up to</span><output></output><input type="range" min="1" max="3" data-scale="1" data-k="dup.copies" data-f="int"></label>
+      <span class="field">Automation on the copies</span><div id="dupauto"></div>
+      <p class="hint" style="margin-top:8px">Varied gives each copy the original’s automation bent its own way, or fresh curves on three of its parameters if the original has none. Instruments are never copied. Copies keep rack macro mappings but not MIDI-controller mappings.</p>
+    </fieldset>
+    <label class="chk lt"><input type="checkbox" data-k="dev.racks"> Reorder and duplicate inside racks too</label>
+    <fieldset class="box" data-op="auto"><legend></legend>
+      <div class="hd"><div><h3>Automation follows clips</h3><p>Like moving clips in Live with Lock Envelopes off</p></div><label class="sw"><input type="checkbox" data-k="auto.on" aria-label="Automation follows clips"><span></span></label></div>
+      <label class="sl"><span>Chance a piece carries it</span><output></output><input type="range" min="0" max="100" data-k="auto.chance" data-f="pct"></label>
+      <p class="hint">A piece that carries its automation brings along the curve that sat under its sound. One that doesn’t plays under whatever automation is already at its new spot. Gaps keep the original curve, and pieces that jump tracks play under the new track’s automation.</p>
+    </fieldset>
+    <span class="field">Grid: cuts and moves snap to it</span>
+    <div aria-label="Grid" id="grid"></div>
+    <div class="box" style="margin-top:14px">
+      <label class="sl"><span><b style="color:var(--ink)">Master intensity</b> scales every chance above</span><output></output><input type="range" min="0" max="200" step="5" data-k="intensity" data-f="pct"></label>
+    </div>
+    <p class="note"><b>Before opening:</b> unzip the download if needed and save the .als <b>inside the original project folder</b>, next to your set, so Live finds the samples. Frozen tracks and session clips are left alone.</p>
+    <button type="button" class="reset" data-reset>Reset all settings</button>
+  </div>
+</div></section>
+
+<section class="band ctl pa" aria-label="Parameter automation"><div class="wrap pacols">
+  <div>
+    <h2>Parameter automation</h2>
+    <p class="sub">Pick single parameters or whole devices on any track. Generate writes new curves; Mutate bends the automation that’s already there.</p>
+    <div class="row pbar"><input type="search" id="psearch" placeholder="Filter by parameter, device or track" aria-label="Filter parameters">
+      <button type="button" class="btn pick" data-pick="automated">Already automated</button><button type="button" class="btn pick" data-pick="switches">Device on/off</button><button type="button" class="btn pick" data-pick="all">Everything</button><button type="button" class="btn pick" data-pick="clear">Clear</button></div>
+    <p class="psum" id="psum" aria-live="polite"></p>
+    <div class="picker" id="ptree"></div>
+  </div>
+  <div>
+    <fieldset class="box" data-op="pauto"><legend></legend>
+      <div class="hd"><div><h3>Picked parameters</h3><p>Generate or mutate their automation</p></div><label class="sw"><input type="checkbox" data-k="pauto.on" aria-label="Parameter automation on"><span></span></label></div>
+      <div id="pamode" style="margin:8px 0 4px"></div>
+      <label class="sl"><span>Depth: how far values travel</span><output></output><input type="range" min="0" max="100" data-k="pauto.depth" data-f="pct"></label>
+      <span class="field">Shape</span><div id="pashape"></div>
+      <span class="field">Change on</span><div id="paevery"></div>
+      <label class="sl" style="margin-top:6px"><span>Density of changes</span><output></output><input type="range" min="0" max="100" data-k="pauto.density" data-f="pct"></label>
+      <p class="hint">Switches flip on and off and choice lists jump between their options. Parameters mapped to a rack macro can’t be automated in Live, so they’re listed but can’t be picked.</p>
+    </fieldset>
+    <fieldset class="box" data-op="tempo"><legend></legend>
+      <div class="hd"><div><h3>Tempo automation</h3><p>Ramps and jumps driven by the algorithm</p></div><label class="sw"><input type="checkbox" data-k="tempo.on" aria-label="Tempo automation on"><span></span></label></div>
+      <div id="tmode" style="margin:8px 0 4px"></div>
+      <label class="sl"><span>Swing around the set’s tempo</span><output></output><input type="range" min="1" max="80" data-scale="1" data-k="tempo.depth" data-f="pmbpm"></label>
+      <span class="field">Change on</span><div id="tevery"></div>
+      <label class="sl" style="margin-top:6px"><span>Density of changes</span><output></output><input type="range" min="0" max="100" data-k="tempo.density" data-f="pct"></label>
+      <span class="field">Shape</span><div id="tshape"></div>
+      <p class="hint" id="thint" style="margin-top:8px">Tempo stays inside the range of the set’s tempo lane. Unwarped audio keeps its length in seconds, so it drifts against the grid as the tempo moves, just as it would in Live.</p>
+    </fieldset>
+  </div>
+</div></section>
+
+<script src="als-kit.js"></script>
+<script>
+/* ---------- the scrambling itself: everything below is specific to this tool ---------- */
+const { clamp01, mulberry, MAXC } = ALS.rand,
+  { whole, paint, slice: sliceP, loopify, extendRaw } = ALS.clips,
+  chainSegs = ALS.devices.segments,
+  esc = ALS.esc,
+  colOf = ALS.ui.colOf;
+/* The algorithm instance for one purpose. Each stream is seeded with the user's seed plus labels,
+   such as (S, trackKey, 'chop') or (S, 'pa', paramId), so every track and feature draws from its
+   own stream and switching one thing on doesn't reshuffle the others. Changing a label, or the
+   order of draws from a stream, changes every output. */
+const stream = (S, ...labels) =>
+  ALS.algo(S.algo, ALS.rand.seed(S.seed, ...labels), (S.params || {})[S.algo]);
+/* a track the scrambler may change: not switched off on the timeline and not frozen */
+const isOn = (S, tr) => !S.off.has(tr.key) && !tr.frozen;
+/* the most pieces one track may hold before chopping stops */
+const MAXP = 6000;
+/* Piece flags (P.f) say what happened to a piece. Only MOVED and JUMPED are drawn today. */
+const FLAG = { MOVED: 1, EXTENDED: 2, TRIMMED: 4, CHOPPED: 8, REPEATED: 16, JUMPED: 64 };
+/* Overlap priority (P.pri). Where pieces overlap, paint() keeps the higher priority, then the later
+   start. ALS.clips.whole() starts pieces at 0, or 9 for locked clips so nothing paints over them. */
+const PRI = { EXTENDED: 1, MOVED: 2 };
+/* the tempo range automation may use: the set's tempo lane, kept inside Live's 20–999 BPM */
+const tempoRange = (tp) => [
+  Math.max(20, tp && Number.isFinite(tp.min) ? tp.min : 60),
+  Math.min(999, tp && Number.isFinite(tp.max) ? tp.max : 200),
+];
+/* makePlan(model, settings) → { tracks: [{pieces, changed}], chains, T: totals for the stats line }.
+   Plain numbers in, plain numbers out: build() writes the result into the XML.
+   For each track that is on, its clips become pieces (ALS.clips.whole) and go through, in order,
+   chop, trim (Shorten), extend and disperse, each with its own random stream. Dispersed pieces may
+   be binned onto another track of the same kind. Then each track's bin is painted (overlaps
+   resolved like Live), follow-chance marks which pieces leave their automation behind, and the
+   device chains get their duplicates and reorders. S.intensity (I) scales every chance. */
+function makePlan(M, S) {
+  const g = S.grid,
+    I = S.intensity,
+    minLen = Math.min(g, 0.25) / 2,
+    T = {
+      clips: 0,
+      pieces: 0,
+      cut: 0,
+      rep: 0,
+      drop: 0,
+      trim: 0,
+      ext: 0,
+      moved: 0,
+      jump: 0,
+      env: 0,
+      dups: 0,
+    };
+  const live = M.tracks.map((tr) => isOn(S, tr)),
+    pool = { audio: [], midi: [] };
+  M.tracks.forEach((tr, ti) => {
+    if (live[ti] && tr.hasSeq && pool[tr.kind]) pool[tr.kind].push(ti);
+  });
+  const bases = M.tracks.map((tr, ti) => tr.clips.map((c, ci) => whole(c, ci, ti))),
+    bins = M.tracks.map(() => []),
+    act = M.tracks.map(() => false);
+  M.tracks.forEach((tr, ti) => {
+    const base = bases[ti];
+    T.clips += base.length;
+    if (!live[ti] || !base.length) {
+      bins[ti].push(...base);
+      return;
+    }
+    act[ti] = true;
+    const A = (op) => stream(S, tr.key, op);
+    let ps = base;
+    // chop: cut each piece on the grid, then shuffle, repeat or drop slices
+    if (S.chop.on) {
+      const al = A('chop'),
+        out = [],
+        p = clamp01(S.chop.amt * I),
+        q = clamp01(S.chop.scr * I),
+        pr = clamp01(S.chop.rep * I),
+        pd = clamp01(S.chop.drop * I);
+      for (const P of ps) {
+        if (P.c.locked || out.length > MAXP) {
+          out.push(P);
+          continue;
+        }
+        let cuts = al.cuts(P.a, P.a + P.d, g, p);
+        if (cuts.length > MAXC) {
+          const st = cuts.length / MAXC;
+          cuts = Array.from({ length: MAXC }, (_, i) => cuts[Math.floor(i * st)]);
+        }
+        if (!cuts.length) {
+          out.push(P);
+          continue;
+        }
+        T.cut += cuts.length;
+        const b = [P.a, ...cuts, P.a + P.d],
+          sl = [];
+        for (let i = 0; i < b.length - 1; i++) sl.push({ off: b[i] - P.a, d: b[i + 1] - b[i] });
+        const ord = sl.map((_, i) => i);
+        for (let i = ord.length - 1; i > 0; i--)
+          if (al.u() < q) {
+            const j = Math.floor(al.u() * (i + 1));
+            [ord[i], ord[j]] = [ord[j], ord[i]];
+          }
+        let cur = P.a,
+          prev = 0;
+        ord.forEach((si, slot) => {
+          const s = sl[si];
+          let off = s.off,
+            f = FLAG.CHOPPED;
+          if (slot > 0 && al.gate(pr, cur)) {
+            off = P.on ? prev : Math.max(0, Math.min(prev, P.d - s.d));
+            f |= FLAG.REPEATED;
+            T.rep++;
+          }
+          if (al.gate(pd, cur)) T.drop++;
+          else {
+            const Q = sliceP(P, off, s.d, cur);
+            Q.f = P.f | f;
+            out.push(Q);
+          }
+          prev = off;
+          cur += s.d;
+        });
+      }
+      ps = out;
+    }
+    // trim (Shorten): cut up to trim.max off a piece's head (35% of the time) or tail
+    if (S.trim.on) {
+      const al = A('trim'),
+        p = clamp01(S.trim.amt * I);
+      ps = ps.map((P) => {
+        if (P.c.locked || P.d < 2 * g - 1e-9 || !al.gate(p, P.a)) return P;
+        let t = Math.max(g, Math.round((al.u() * (P.d - g) * S.trim.max) / g) * g);
+        if (t > P.d - g) t = P.d - g;
+        if (t < minLen) return P;
+        const Q = al.u() < 0.35 ? sliceP(P, t, P.d - t) : sliceP(P, 0, P.d - t);
+        Q.f |= FLAG.TRIMMED;
+        T.trim++;
+        return Q;
+      });
+    }
+    // extend: loop a fragment of the piece (MIDI, warped audio) or run unwarped audio on into its sample
+    if (S.ext.on) {
+      const al = A('ext'),
+        p = clamp01(S.ext.amt * I);
+      ps = ps.map((P) => {
+        if (P.c.locked || !al.gate(p, P.a)) return P;
+        const nd = Math.max(P.d + g, Math.round((P.d * (1 + al.u() * (S.ext.max - 1))) / g) * g);
+        const fb = Math.min(
+          P.d,
+          Math.max(g, Math.round((g + (P.d - g) * S.ext.loop * (0.25 + 0.75 * al.u())) / g) * g),
+        );
+        const Q = P.c.loopable ? loopify(P, fb, nd) : extendRaw(P, nd);
+        if (!Q) return P;
+        Q.f |= FLAG.EXTENDED;
+        Q.pri = Math.max(P.pri, PRI.EXTENDED);
+        T.ext++;
+        return Q;
+      });
+    }
+    // disperse: move a piece up to disp.range bars either way, maybe onto another track (dest)
+    if (S.disp.on) {
+      const al = A('disp'),
+        p = clamp01(S.disp.amt * I),
+        R = S.disp.range * 4,
+        pj = clamp01(S.disp.jump * I),
+        oth = S.disp.cross ? (pool[tr.kind] || []).filter((i) => i !== ti) : [];
+      ps = ps.map((P) => {
+        if (P.c.locked || !al.gate(p, P.a)) return P;
+        const na = Math.max(0, Math.round((P.a + (al.u() * 2 - 1) * R) / g) * g),
+          mv = Math.abs(na - P.a) >= g - 1e-9;
+        const dest = oth.length && al.u() < pj ? oth[Math.floor(al.u() * oth.length)] : ti;
+        if (!mv && dest === ti) return P;
+        if (mv) T.moved++;
+        if (dest !== ti) T.jump++;
+        return {
+          ...P,
+          a: mv ? na : P.a,
+          pri: PRI.MOVED,
+          f: P.f | (mv ? FLAG.MOVED : 0) | (dest !== ti ? FLAG.JUMPED : 0),
+          dest,
+          pristine: false,
+        };
+      });
+    }
+    for (const P of ps) bins[P.dest === undefined ? ti : P.dest].push(P);
+  });
+  // Resolve overlaps per track. Tracks nothing touched (and that received no pieces) stay as they are.
+  const tracks = bins.map((b, ti) => {
+    if (!act[ti] && !b.some((P) => P.ti !== ti)) {
+      T.pieces += b.length;
+      return { pieces: b, changed: false };
+    }
+    const ps = paint(b, minLen);
+    T.pieces += ps.length;
+    if (S.auto.on && S.auto.chance < 1) {
+      const af = stream(S, M.tracks[ti].key, 'follow'),
+        pc = clamp01(S.auto.chance);
+      for (const P of ps) if (!P.pristine && P.ti === ti && !af.gate(pc, P.a)) P.nofollow = true;
+    }
+    if (S.auto.on && ps.some((P) => !P.pristine && P.ti === ti && !P.nofollow))
+      T.env += M.tracks[ti].autoLanes || 0;
+    return {
+      pieces: ps,
+      changed: ps.length !== bases[ti].length || ps.some((P) => !P.pristine || P.ti !== ti),
+    };
+  });
+  // Device chains: duplicate a run of devices first, then reorder. On MIDI chains the instrument is a
+  // pivot neither may cross; segsOf() gives the ranges on either side of it. order entries are
+  // {i: original index, copy: 0 for the original or k for its k-th copy}.
+  const chains = [];
+  if (S.dev.on || S.dup.on)
+    M.chains.forEach((ch) => {
+      const tr = M.tracks[ch.ti];
+      if (!isOn(S, tr) || (ch.depth > 0 && !S.dev.racks)) return;
+      const pivot = chainSegs(ch)
+          .map((s) => s[2])
+          .find((v) => v >= 0),
+        order = ch.devs.map((_, i) => ({ i, copy: 0 }));
+      let changed = false,
+        dups = 0,
+        moved = false;
+      const segsOf = () => {
+        if (ch.kind !== 'midi' || pivot === undefined) return [[0, order.length]];
+        const pp = order.findIndex((e) => e.i === pivot && !e.copy);
+        return [
+          [0, pp],
+          [pp + 1, order.length],
+        ];
+      };
+      if (S.dup.on) {
+        const ad = stream(S, tr.key, 'dup', ch.ci);
+        if (ad.gate(clamp01(S.dup.amt * I), 0)) {
+          const size = S.dup.group === 'mixed' ? 1 + Math.floor(ad.u() * 3) : +S.dup.group || 1,
+            cands = segsOf().filter(([x, y]) => y - x >= size);
+          if (cands.length) {
+            const [x, y] = cands[Math.floor(ad.u() * cands.length)],
+              st = x + Math.floor(ad.u() * (y - x - size + 1)),
+              cp = 1 + Math.floor(ad.u() * Math.max(1, S.dup.copies));
+            const grp = order.slice(st, st + size),
+              ins = [];
+            for (let k = 1; k <= cp; k++) for (const e of grp) ins.push({ i: e.i, copy: k });
+            order.splice(st + size, 0, ...ins);
+            dups = ins.length;
+            changed = true;
+          }
+        }
+      }
+      if (S.dev.on) {
+        const al = stream(S, tr.key, 'dev', ch.ci);
+        if (al.gate(clamp01(S.dev.amt * I), 0)) {
+          for (const [x, y] of segsOf()) {
+            const n = y - x;
+            if (n < 2) continue;
+            let mode = S.dev.mode;
+            if (mode === 'mixed') mode = ['shuffle', 'reverse', 'rotate'][Math.floor(al.u() * 3)];
+            const seg = order.slice(x, y);
+            let ns;
+            if (mode === 'reverse') ns = seg.slice().reverse();
+            else if (mode === 'rotate') {
+              const k = 1 + Math.floor(al.u() * (n - 1));
+              ns = seg.slice(k).concat(seg.slice(0, k));
+            } else {
+              ns = seg.slice();
+              for (let i = n - 1; i > 0; i--) {
+                const j = Math.floor(al.u() * (i + 1));
+                [ns[i], ns[j]] = [ns[j], ns[i]];
+              }
+              if (ns.every((v, i) => v === seg[i])) ns = seg.slice(1).concat(seg[0]);
+            }
+            order.splice(x, n, ...ns);
+            changed = true;
+            moved = true;
+          }
+        }
+      }
+      if (changed) {
+        chains.push({ ti: ch.ti, ci: ch.ci, order, ch, dups, moved });
+        T.dups += dups;
+      }
+    });
+  return { tracks, chains, T };
+}
+
+/* ---------- automation curves: plain numbers in, plain numbers out ---------- */
+function songSpan(M, plan) {
+  let e = 64;
+  M.tracks.forEach((t, i) => {
+    for (const c of t.clips) e = Math.max(e, c.e);
+    for (const p of plan.tracks[i].pieces) e = Math.max(e, p.a + p.d);
+  });
+  return Math.ceil(e / 4) * 4;
+}
+const hasRange = (info) =>
+  Number.isFinite(info.min) && Number.isFinite(info.max) && info.max > info.min;
+function rangeOf(info, pts) {
+  if (hasRange(info)) return [info.min, info.max];
+  const vs = (pts || []).map((p) => +p.v).concat(Number.isFinite(info.manual) ? [info.manual] : []);
+  let lo = Math.min(...vs),
+    hi = Math.max(...vs);
+  if (!(hi > lo)) {
+    const c = Number.isFinite(lo) ? lo : 0;
+    lo = c - 1;
+    hi = c + 1;
+  }
+  return [lo, hi];
+}
+function enumVals(info, pts) {
+  if (hasRange(info) && info.max - info.min <= 128) {
+    const a = [];
+    for (let v = Math.ceil(info.min); v <= info.max; v++) a.push(v);
+    return a;
+  }
+  const s = new Set((pts || []).map((p) => Math.round(p.v)));
+  if (Number.isFinite(info.manual)) s.add(Math.round(info.manual));
+  return [...s].sort((a, b) => a - b);
+}
+/* generate: breakpoints where the algorithm cuts the song on the chosen grid, values pulled from the parameter's resting value */
+function genPts(al, info, A, span, I, ex) {
+  const cuts = al.cuts(0, span, A.every, clamp01(A.density * Math.min(I, 1.5))),
+    b = [0, ...cuts, span],
+    out = [],
+    dep = clamp01(A.depth * I);
+  const [lo, hi] = rangeOf(info, ex),
+    vals = info.kind === 'enum' ? enumVals(info, ex) : null,
+    man =
+      info.kind === 'bool'
+        ? !!info.manual
+        : Math.max(lo, Math.min(hi, Number.isFinite(info.manual) ? info.manual : lo));
+  const pick = () =>
+    info.kind === 'bool'
+      ? al.u() < dep * 0.5
+        ? !man
+        : man
+      : info.kind === 'enum'
+        ? al.u() < dep && vals.length
+          ? vals[Math.floor(al.u() * vals.length)]
+          : Math.round(man)
+        : man + (lo + al.u() * (hi - lo) - man) * dep;
+  for (let i = 0; i < b.length - 1; i++) {
+    const v = pick();
+    out.push({ t: b[i], v });
+    if (info.kind === 'float' && (A.shape === 'steps' || (A.shape === 'mixed' && al.u() < 0.5)))
+      out.push({ t: b[i + 1], v });
+  }
+  if (info.kind === 'float' && out.length && out[out.length - 1].t < span)
+    out.push({ t: span, v: out[out.length - 1].v });
+  return out;
+}
+/* mutate: jitter every breakpoint by up to depth, and add a few new ones between them */
+function mutPts(al, info, A, orig, span, I) {
+  const dep = clamp01(A.depth * I);
+  if (info.kind === 'bool')
+    return orig.map((p) => ({ t: p.t, v: al.u() < dep * 0.5 ? !p.v : p.v }));
+  if (info.kind === 'enum') {
+    const vals = enumVals(info, orig);
+    return orig.map((p) => ({
+      t: p.t,
+      v: al.u() < dep && vals.length ? vals[Math.floor(al.u() * vals.length)] : p.v,
+    }));
+  }
+  const [lo, hi] = rangeOf(info, orig),
+    cl = (v) => Math.max(lo, Math.min(hi, v)),
+    j = () => (al.u() * 2 - 1) * dep * (hi - lo) * 0.5,
+    out = orig.map((p) => ({ t: p.t, v: cl(p.v + j()) }));
+  const at = (t) => {
+    let i = 0;
+    while (i < orig.length - 1 && orig[i + 1].t <= t) i++;
+    const a = orig[i],
+      b = orig[i + 1];
+    if (!b || t <= a.t) return a.v;
+    return a.v + ((b.v - a.v) * (t - a.t)) / (b.t - a.t || 1);
+  };
+  for (const t of al.cuts(0, span, A.every, clamp01(A.density * 0.5 * Math.min(I, 1.5))))
+    out.push({ t, v: cl(at(t) + j()) });
+  return out.sort((a, b) => a.t - b.t);
+}
+function curveFor(info, ex, S, span) {
+  const A = S.pauto,
+    al = stream(S, 'pa', info.id),
+    has = !!(ex && ex.length);
+  if (A.mode === 'mutate' && !has) return null;
+  if (A.mode === 'generate' || !has) {
+    if (info.kind === 'enum' && enumVals(info, ex).length < 2) return null;
+    if (info.kind === 'float' && !hasRange(info) && !has) return null;
+    return { pts: genPts(al, info, A, span, S.intensity, ex), how: 'gen' };
+  }
+  return { pts: mutPts(al, info, A, ex, span, S.intensity), how: 'mut' };
+}
+function tempoCurve(M, S, span, ex) {
+  const tp = M.cat && M.cat.tempo,
+    A = S.tempo,
+    al = stream(S, 'tempo'),
+    base = M.tempo || 120,
+    I = S.intensity;
+  const [lo, hi] = tempoRange(tp),
+    cl = (v) => Math.max(lo, Math.min(hi, v)),
+    dep = A.depth * Math.min(I, 2);
+  if (A.mode === 'mutate' && ex && ex.length)
+    return { pts: ex.map((p) => ({ t: p.t, v: cl(p.v + (al.u() * 2 - 1) * dep) })), lo, hi };
+  const cuts = al.cuts(0, span, A.every * 4, clamp01(A.density * Math.min(I, 1.5))),
+    b = [0, ...cuts, span],
+    out = [];
+  for (let i = 0; i < b.length - 1; i++) {
+    const v = cl(base + (al.u() * 2 - 1) * dep);
+    out.push({ t: b[i], v });
+    if (A.shape === 'steps' || (A.shape === 'mixed' && al.u() < 0.5)) out.push({ t: b[i + 1], v });
+  }
+  out.push({ t: span, v: out[out.length - 1].v });
+  return { pts: out, lo, hi };
+}
+
+/* ---------- MIDI notes: plain numbers in, plain numbers out ---------- */
+function mutateNotes(notes, al, S, locked) {
+  const N = S.notes,
+    I = S.intensity,
+    g = S.grid,
+    ch = (x) => clamp01(x * I),
+    out = [];
+  for (const n of notes) {
+    if (!locked && al.gate(ch(N.drop), n.t)) continue;
+    let key = n.key,
+      t = n.t,
+      d = n.d,
+      vel = n.vel;
+    if (al.gate(ch(N.pitch), n.t)) {
+      const r = Math.round((al.u() * 2 - 1) * N.range);
+      key += r || (al.u() < 0.5 ? -1 : 1);
+    }
+    if (al.gate(ch(N.oct), n.t)) key += al.u() < 0.5 ? -12 : 12;
+    if (N.vel > 0) vel += (al.u() * 2 - 1) * N.vel * Math.min(I, 2) * 63;
+    if (al.gate(ch(N.time), n.t))
+      t = Math.max(0, t + (al.u() < 0.5 ? -1 : 1) * g * (1 + Math.floor(al.u() * 2)));
+    if (al.gate(ch(N.len), n.t)) d = Math.max(1 / 64, d * (0.25 + al.u() * 1.75));
+    key = Math.max(0, Math.min(127, key));
+    vel = Math.max(1, Math.min(127, Math.round(vel)));
+    if (!locked && al.gate(ch(N.rat), n.t)) {
+      const r = 2 + Math.floor(al.u() * 3),
+        sub = d / r;
+      for (let k = 0; k < r; k++)
+        out.push({
+          ...n,
+          t: t + k * sub,
+          d: sub * 0.85,
+          key,
+          vel: Math.max(1, Math.round(vel * (1 - k * 0.12))),
+          id: k ? null : n.id,
+        });
+    } else out.push({ ...n, t, d, key, vel });
+  }
+  return out;
+}
+/* which notes a piece actually plays, from its own start, for the preview */
+function pieceNotes(P, notes) {
+  if (!notes || !notes.length) return null;
+  const out = [],
+    cs = P.ls + P.sr;
+  if (!P.on) {
+    for (const n of notes)
+      if (n.t >= cs - 1e-9 && n.t < cs + P.d) out.push({ t: n.t - cs, d: n.d, key: n.key });
+    return out;
+  }
+  const L = P.le - P.ls;
+  if (!(L > 0)) return out;
+  let x = 0,
+    from = cs;
+  while (x < P.d && out.length < 800) {
+    const to = from < P.le ? P.le : from + L;
+    for (const n of notes)
+      if (n.t >= from - 1e-9 && n.t < to) {
+        const t = x + n.t - from;
+        if (t < P.d) out.push({ t, d: n.d, key: n.key });
+      }
+    x += to - from;
+    from = P.ls;
+  }
+  return out;
+}
+
+/* ---------- a demo arrangement so the page opens mid-use ---------- */
+function demoModel() {
+  const r = mulberry(7),
+    tracks = [];
+  const mk = (name, kind, color, spans) => {
+    tracks.push({
+      key: 'demo:' + name,
+      name,
+      kind,
+      color,
+      frozen: false,
+      hasSeq: true,
+      autoLanes: kind === 'midi' ? 2 : 1,
+      clips: spans.map(([s, len, on, L]) => {
+        const warped = kind !== 'vox';
+        return {
+          s,
+          e: s + len,
+          on,
+          ls: 0,
+          le: on ? L : warped ? len : len * 0.5,
+          sr: 0,
+          out: on ? L : len,
+          hls: 0,
+          hle: on ? L : len,
+          k: warped ? 1 : 0.5,
+          maxC: warped ? Infinity : len * 0.5 + 4,
+          loopable: warped,
+          midi: kind === 'midi',
+          locked: false,
+          color,
+          name,
+        };
+      }),
+    });
+  };
+  const run = (from, to, len, on, L) => {
+    const a = [];
+    for (let s = from; s < to; s += len) a.push([s, len, on, L]);
+    return a;
+  };
+  mk('Drums', 'audio', 9, run(16, 176, 16, true, 16));
+  mk(
+    'Hats',
+    'audio',
+    23,
+    run(32, 160, 8, true, 4).filter(() => r() > 0.2),
+  );
+  mk('Bass', 'midi', 14, run(32, 192, 32, true, 16));
+  mk('Keys', 'midi', 3, [
+    [0, 32, false],
+    [48, 64, false],
+    [128, 48, false],
+  ]);
+  mk('Pad', 'midi', 11, [
+    [0, 64, false],
+    [96, 96, false],
+  ]);
+  mk('Vox', 'vox', 0, [
+    [64, 24, false],
+    [96, 24, false],
+    [144, 24, false],
+  ]);
+  mk(
+    'Perc',
+    'audio',
+    5,
+    run(80, 176, 4, true, 4).filter(() => r() > 0.35),
+  );
+  tracks.forEach((t) => {
+    if (t.kind === 'vox') t.kind = 'audio';
+  });
+  tracks.push(
+    { key: 'demo:ret', name: 'A-Reverb', kind: 'return', color: -1, frozen: false, clips: [] },
+    { key: 'demo:main', name: 'Main', kind: 'main', color: -1, frozen: false, clips: [] },
+  );
+  const D = (ti, kind, names, depth = 0, label = 'Track chain') => ({
+    ti,
+    ci: 0,
+    depth,
+    label,
+    kind,
+    devs: names.map((n) => ({
+      tag: n.startsWith('M:') ? 'Midi' + n.slice(2) : n,
+      name: n.replace('M:', ''),
+    })),
+  });
+  const chains = [
+    D(0, 'free', ['Drum Buss', 'Saturator', 'Glue Compressor', 'EQ Eight']),
+    D(2, 'midi', ['Operator', 'Auto Filter', 'Saturator', 'Compressor', 'Utility']),
+    D(3, 'midi', ['M:Chord', 'M:Arpeggiator', 'Electric', 'Chorus-Ensemble', 'Echo', 'Reverb']),
+    D(5, 'free', ['EQ Eight', 'Compressor', 'Echo', 'Reverb', 'Utility']),
+    D(7, 'free', ['Reverb', 'EQ Eight']),
+    D(8, 'free', ['Glue Compressor', 'EQ Eight', 'Limiter']),
+  ];
+  return { name: 'Demo set', version: '', tempo: 124, tracks, chains, demo: true };
+}
+function demoExtras(m) {
+  const r = mulberry(11);
+  m.tracks.forEach((t) => {
+    if (t.kind !== 'midi') return;
+    t.clips.forEach((c) => {
+      const L = c.on ? c.le - c.ls : c.e - c.s,
+        n = [];
+      if (t.name === 'Bass')
+        for (let b = 0; b < L; b += 0.5) {
+          if (r() < 0.6)
+            n.push({ t: b, d: 0.4, key: 33 + [0, 0, 7, 12, 3][Math.floor(r() * 5)], vel: 100 });
+        }
+      if (t.name === 'Keys')
+        for (let b = 0; b < L; b += 2)
+          [0, 3, 7].forEach((k) =>
+            n.push({ t: b, d: 1.8, key: 57 + k + (b % 8 < 4 ? 0 : 5), vel: 80 }),
+          );
+      if (t.name === 'Pad')
+        for (let b = 0; b < L; b += 8)
+          [0, 7, 15].forEach((k) => n.push({ t: b, d: 7.5, key: 45 + k, vel: 70 }));
+      c.notes = n;
+      c.notesLocked = false;
+    });
+  });
+  const P = (id, ti, device, name, kind, min, max, manual, points) => ({
+    id,
+    ti,
+    device,
+    name,
+    kind,
+    min,
+    max,
+    manual,
+    mapped: false,
+    points: points || null,
+    tag: null,
+  });
+  const ps = [
+    P('d1', 2, 'Auto Filter', 'Frequency', 'float', 26, 19900, 1200),
+    P('d2', 2, 'Auto Filter', 'Resonance', 'float', 0, 1.25, 0.3),
+    P('d3', 2, 'Saturator', 'Drive', 'float', -36, 36, 6),
+    P('d4', 5, 'Reverb', 'Dry/Wet', 'float', 0, 1, 0.3, [
+      { t: 64, v: 0.15 },
+      { t: 84, v: 0.8 },
+      { t: 96, v: 0.2 },
+      { t: 144, v: 0.2 },
+      { t: 166, v: 0.9 },
+    ]),
+    P('d5', 5, 'Echo', 'Feedback', 'float', 0, 1.1, 0.4),
+    P('d6', 5, 'Echo', 'On', 'bool', 0, 1, true),
+    P('d7', 0, 'Saturator', 'Drive', 'float', -36, 36, 0),
+    P('d8', 0, 'Drum Buss', 'Crunch', 'float', 0, 1, 0.2),
+  ];
+  const tracks = m.tracks.map((t, ti) => {
+    const devs = new Map();
+    for (const p of ps.filter((p) => p.ti === ti)) {
+      if (!devs.has(p.device)) devs.set(p.device, { label: p.device, params: [] });
+      devs.get(p.device).params.push(p);
+    }
+    return { ti, name: t.name, devices: [...devs.values()] };
+  });
+  m.cat = {
+    tracks,
+    byId: new Map(ps.map((p) => [p.id, p])),
+    tempo: {
+      id: 'dt',
+      ti: 8,
+      name: 'Tempo',
+      kind: 'float',
+      min: 60,
+      max: 200,
+      manual: 124,
+      points: null,
+    },
+  };
+  return m;
+}
+
+/* ---------- the parameter picker ---------- */
+const SEL = new Set(),
+  OPEN = new Set();
+let CURM = null,
+  PQ = '';
+const $ = (id) => document.getElementById(id);
+const devOf = (key) => {
+  const [ti, di] = key.split(':').map(Number),
+    t = CURM.cat.tracks.find((x) => x.ti === ti);
+  return t && t.devices[di];
+};
+const prow = (p, ctx) =>
+  `<label class="prm${p.mapped ? ' off' : ''}"><input type="checkbox" data-pid="${esc(p.id)}"${SEL.has(p.id) ? ' checked' : ''}${p.mapped ? ' disabled' : ''}><span>${esc(p.name)}${ctx ? ` <small>${esc(ctx)}</small>` : ''}</span>${p.mapped ? '<i>macro</i>' : p.points ? '<i>automated</i>' : ''}</label>`;
+const drow = (t, d, di) => {
+  const k = `d${t.ti}.${di}`;
+  return `<div class="pdev"><label class="pdh"><input type="checkbox" data-dev="${t.ti}:${di}"><span><b>${esc(d.label)}</b> <small data-dc="${t.ti}:${di}"></small></span></label><details data-open="${k}"${OPEN.has(k) ? ' open' : ''}><summary>Choose parameters</summary><div class="plist" data-fill="${t.ti}:${di}">${OPEN.has(k) ? d.params.map((p) => prow(p)).join('') : ''}</div></details></div>`;
+};
+function renderPicker() {
+  const box = $('ptree'),
+    cat = CURM && CURM.cat;
+  if (!box) return;
+  if (!cat) {
+    box.innerHTML = '<p class="hint">Open a set to list its devices and parameters.</p>';
+    return sumPicker();
+  }
+  const q = PQ.trim().toLowerCase();
+  if (q) {
+    const hits = [];
+    for (const t of cat.tracks)
+      for (const d of t.devices)
+        for (const p of d.params)
+          if ((p.name + ' ' + d.label + ' ' + t.name).toLowerCase().includes(q))
+            hits.push([t, d, p]);
+    box.innerHTML = hits.length
+      ? `<div class="plist flat">${hits
+          .slice(0, 400)
+          .map(([t, d, p]) => prow(p, t.name + ' › ' + d.label))
+          .join(
+            '',
+          )}</div>${hits.length > 400 ? `<p class="hint">${hits.length - 400} more. Narrow the filter.</p>` : ''}`
+      : '<p class="hint">No parameter matches that.</p>';
+  } else
+    box.innerHTML =
+      cat.tracks
+        .filter((t) => t.devices.length)
+        .map(
+          (t) =>
+            `<details class="ptrack" data-open="t${t.ti}"${OPEN.has('t' + t.ti) ? ' open' : ''}><summary><b>${esc(t.name)}</b><small data-tc="${t.ti}"></small></summary>${t.devices.map((d, di) => drow(t, d, di)).join('')}</details>`,
+        )
+        .join('') || '<p class="hint">This set has no automatable parameters.</p>';
+  counts();
+}
+function counts() {
+  const box = $('ptree');
+  if (!box || !CURM || !CURM.cat) return sumPicker();
+  box.querySelectorAll('[data-dev]').forEach((i) => {
+    const d = devOf(i.dataset.dev),
+      ps = d.params.filter((p) => !p.mapped),
+      n = ps.filter((p) => SEL.has(p.id)).length;
+    i.checked = n > 0 && n === ps.length;
+    i.indeterminate = n > 0 && n < ps.length;
+    i.disabled = !ps.length;
+    const s = box.querySelector(`[data-dc="${i.dataset.dev}"]`);
+    if (s)
+      s.textContent = `${d.params.length} parameter${d.params.length === 1 ? '' : 's'}${n ? ` · ${n} picked` : ''}`;
+  });
+  box.querySelectorAll('[data-tc]').forEach((s) => {
+    const t = CURM.cat.tracks.find((x) => x.ti === +s.dataset.tc);
+    let n = 0,
+      a = 0;
+    for (const d of t.devices)
+      for (const p of d.params) {
+        if (SEL.has(p.id)) n++;
+        if (p.points) a++;
+      }
+    s.textContent = ` ${t.devices.length} device${t.devices.length === 1 ? '' : 's'}${a ? ` · ${a} automated` : ''}${n ? ` · ${n} picked` : ''}`;
+  });
+  box.querySelectorAll('[data-pid]').forEach((i) => {
+    i.checked = SEL.has(i.dataset.pid);
+  });
+  sumPicker();
+}
+function sumPicker() {
+  const el = $('psum');
+  if (!el) return;
+  if (!CURM || !CURM.cat) {
+    el.textContent = '';
+    return;
+  }
+  const devs = new Set();
+  for (const id of SEL) {
+    const p = CURM.cat.byId.get(id);
+    if (p) devs.add(p.ti + '|' + p.device);
+  }
+  el.textContent = SEL.size
+    ? `${SEL.size} parameter${SEL.size === 1 ? '' : 's'} picked on ${devs.size} device${devs.size === 1 ? '' : 's'}. The first six show as lanes under the arrangement.`
+    : 'Nothing picked yet.';
+}
+function pickerEvents() {
+  const box = $('ptree');
+  box.addEventListener('change', (e) => {
+    const t = e.target;
+    if (t.dataset.pid) {
+      if (t.checked) SEL.add(t.dataset.pid);
+      else SEL.delete(t.dataset.pid);
+    } else if (t.dataset.dev) {
+      for (const p of devOf(t.dataset.dev).params)
+        if (!p.mapped) {
+          if (t.checked) SEL.add(p.id);
+          else SEL.delete(p.id);
+        }
+    } else return;
+    counts();
+    ALS.ui.update();
+  });
+  box.addEventListener(
+    'toggle',
+    (e) => {
+      const d = e.target;
+      if (!d.dataset || !d.dataset.open) return;
+      if (d.open) OPEN.add(d.dataset.open);
+      else OPEN.delete(d.dataset.open);
+      const f = d.querySelector(':scope>[data-fill]');
+      if (d.open && f && !f.children.length) {
+        f.innerHTML = devOf(f.dataset.fill)
+          .params.map((p) => prow(p))
+          .join('');
+      }
+    },
+    true,
+  );
+  let pt = 0;
+  $('psearch').addEventListener('input', (e) => {
+    PQ = e.target.value;
+    clearTimeout(pt);
+    pt = setTimeout(renderPicker, 150);
+  });
+  document.querySelectorAll('[data-pick]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const cat = CURM && CURM.cat;
+      if (!cat) return;
+      const k = b.dataset.pick;
+      if (k === 'clear') SEL.clear();
+      else
+        for (const t of cat.tracks)
+          for (const d of t.devices)
+            for (const p of d.params) {
+              if (p.mapped) continue;
+              if (
+                k === 'all' ||
+                (k === 'automated' && p.points) ||
+                (k === 'switches' && d.label !== 'Mixer' && p.name === 'On' && p.kind === 'bool')
+              )
+                SEL.add(p.id);
+            }
+      renderPicker();
+      ALS.ui.update();
+    }),
+  );
+}
+
+/* ---------- what the page shows ---------- */
+let chainsOpen = false;
+function renderChains(el, plan, M, S) {
+  const total = M.chains.filter((c) => c.devs.length > 1).length;
+  el.className = 'chains';
+  if (!(S.dev.on || S.dup.on) || !plan.chains.length) {
+    el.innerHTML = `<h2>Device chains <small>${S.dev.on || S.dup.on ? 'no chain changed with these settings' : 'reordering and duplicating are off'} · ${total} chain${total === 1 ? '' : 's'} with two or more devices</small></h2>`;
+    return;
+  }
+  const rows = plan.chains.map((c) => {
+    const ch = c.ch,
+      piv = chainSegs(ch)
+        .map((s) => s[2])
+        .filter((v) => v >= 0);
+    let oi = 0;
+    return `<div class="ch"><div class="who">${esc(M.tracks[c.ti].name)}<small>${esc(ch.label)}</small></div><div class="devs">${c.order
+      .map((e, j) => {
+        const nm = esc(ch.devs[e.i].name);
+        let h;
+        if (e.copy) h = `<span class="dev dup">${nm}<small>copy</small></span>`;
+        else {
+          const pos = oi++;
+          h = `<span class="dev${piv.includes(e.i) ? ' fix' : ''}">${nm}${e.i !== pos ? `<sup>${e.i + 1}</sup>` : ''}</span>`;
+        }
+        return (j ? '<span class="arrow">›</span>' : '') + h;
+      })
+      .join('')}</div></div>`;
+  });
+  el.innerHTML =
+    `<h2>Device chains <small>${plan.chains.length} changed · superscript = old position · copies outlined</small></h2>` +
+    rows.slice(0, 5).join('') +
+    (rows.length > 5
+      ? `<details${chainsOpen ? ' open' : ''}><summary>Show ${rows.length - 5} more changed chain${rows.length > 6 ? 's' : ''}</summary>${rows.slice(5).join('')}</details>`
+      : '');
+  const dt = el.querySelector('details');
+  if (dt)
+    dt.addEventListener('toggle', () => {
+      chainsOpen = dt.open;
+    });
+}
+function autoPreview(M, S, plan) {
+  const out = { lanes: [], gen: 0, mut: 0, tempo: '' },
+    cat = M.cat;
+  if (!cat) return out;
+  const span = songSpan(M, plan),
+    num = (pts) =>
+      pts && pts.map((p) => ({ t: p.t, v: p.v === true ? 1 : p.v === false ? 0 : p.v }));
+  if (S.tempo.on && cat.tempo) {
+    const c = tempoCurve(M, S, span, cat.tempo.points),
+      vs = c.pts.map((p) => p.v);
+    out.tempo = `tempo ${Math.round(Math.min(...vs))}–${Math.round(Math.max(...vs))} BPM`;
+    out.lanes.push({
+      name: 'Tempo',
+      note: `${Math.round(c.lo)}–${Math.round(c.hi)} BPM`,
+      color: '#f2f1ec',
+      sep: true,
+      curve: { pts: c.pts, orig: cat.tempo.points, min: c.lo, max: c.hi },
+    });
+  }
+  if (S.pauto.on)
+    for (const id of SEL) {
+      const info = cat.byId.get(id);
+      if (!info || info.mapped) continue;
+      const tr = M.tracks[info.ti];
+      if (!tr || !isOn(S, tr)) continue;
+      const c = curveFor(info, info.points, S, span);
+      if (!c) continue;
+      if (c.how === 'gen') out.gen++;
+      else out.mut++;
+      if (out.lanes.length < 7) {
+        const [lo, hi] = info.kind === 'bool' ? [0, 1] : rangeOf(info, info.points);
+        out.lanes.push({
+          name: info.name,
+          note: `${info.device} · ${tr.name}`,
+          color: colOf(tr.color),
+          sep: !out.lanes.length,
+          curve: {
+            pts: num(c.pts),
+            orig: num(info.points),
+            min: lo,
+            max: hi,
+            step: info.kind !== 'float',
+          },
+        });
+      }
+    }
+  return out;
+}
+function statsHTML(T, S, ap) {
+  const extra = `${T.dups ? ` · ${T.dups} device ${T.dups === 1 ? 'copy' : 'copies'}` : ''}${ap.gen || ap.mut ? ` · ${ap.gen} envelope${ap.gen === 1 ? '' : 's'} generated, ${ap.mut} mutated` : ''}${ap.tempo ? ' · ' + ap.tempo : ''}`;
+  return T.clips
+    ? `<strong>${T.clips.toLocaleString()}</strong> arrangement clips → <strong>${T.pieces.toLocaleString()}</strong> pieces · ${T.cut.toLocaleString()} cuts · ${T.rep.toLocaleString()} repeats · ${T.drop.toLocaleString()} dropped · ${T.trim.toLocaleString()} trimmed · ${T.ext.toLocaleString()} looped · ${T.moved.toLocaleString()} moved${S.disp.on && S.disp.cross ? ` · ${T.jump.toLocaleString()} jumped track` : ''}${S.auto.on && T.env ? ` · automation follows on ${T.env} lane${T.env > 1 ? 's' : ''}` : ''}${extra}`
+    : 'No arrangement clips in this set. Devices, automation and tempo can still change.' + extra;
+}
+
+/* ---------- writing it into the set ---------- */
+/* build(doc, settings, ctx): applies the plan to a freshly parsed copy of the set, in this order:
+   clips (and automation that follows them), MIDI notes, device chains, picked parameter automation,
+   tempo, then automation for device copies. Called once per version on download. */
+function build(doc, S, ctx) {
+  const M = ctx.model,
+    plan = makePlan(M, S),
+    span = songSpan(M, plan);
+  ALS.clips.commit(doc, plan, { autoFollow: S.auto.on });
+  if (S.notes.on) {
+    const sc = ALS.scan(doc);
+    sc.tracks.forEach((t, ti) => {
+      const tr = M.tracks[ti],
+        pcs = plan.tracks[ti].pieces;
+      if (!isOn(S, tr) || t.clips.length !== pcs.length) return;
+      t.clips.forEach((el, k) => {
+        const P = pcs[k];
+        if (el.tagName !== 'MidiClip' || P.c.locked) return;
+        const ns = ALS.notes.read(el);
+        if (!ns.length) return;
+        ALS.notes.write(
+          doc,
+          el,
+          mutateNotes(ns, stream(S, tr.key, 'notes', k), S, ALS.notes.locked(el)),
+        );
+      });
+    });
+  }
+  const made = plan.chains.length
+    ? ALS.devices.rebuild(
+        doc,
+        plan.chains.map((c) => ({ ti: c.ti, ci: c.ci, order: c.order })),
+      )
+    : [];
+  const cat = M.cat,
+    idx = ALS.params.index(doc),
+    cur = (id) => {
+      const r = idx.get(id);
+      if (!r) return null;
+      const ev = ALS.params.read(ALS.params.events(doc, r.T, r.p));
+      return ev && ev.points.length ? ev.points : null;
+    };
+  if (S.pauto.on && cat)
+    for (const id of [...SEL].sort()) {
+      const info = cat.byId.get(id),
+        r = idx.get(id);
+      if (!info || !r || info.mapped) continue;
+      const tr = M.tracks[info.ti];
+      if (!isOn(S, tr)) continue;
+      const c = curveFor(info, cur(id), S, span);
+      if (c) ALS.params.write(doc, r.T, r.p, c.pts);
+    }
+  if (S.tempo.on && cat && cat.tempo) {
+    const r = idx.get(cat.tempo.id);
+    if (r) ALS.params.write(doc, r.T, r.p, tempoCurve(M, S, span, cur(cat.tempo.id)).pts);
+  }
+  // Device copies: automation for each copy's parameters, per dup.auto. 'none' leaves copies without
+  // any (on Live 10+ no envelope points at their new Ids; Live 9 keeps it inside the copied parameter,
+  // so it is cleared), 'same' copies the original's, and 'varied' mutates it, or generates curves on
+  // three float parameters when none of the original's parameters is automated.
+  if (made.length) {
+    const tracks = ALS.scan(doc).tracks;
+    for (const m of made) {
+      const T = tracks[m.ti].T,
+        mine = new Map();
+      for (const at of m.el.getElementsByTagName('AutomationTarget'))
+        mine.set(at.getAttribute('Id'), at.parentNode);
+      const pairs = [];
+      for (const [o, n] of m.ids) {
+        const info = cat && cat.byId.get(o),
+          p = mine.get(n);
+        if (info && p && !info.mapped) pairs.push([o, info, p]);
+      }
+      const tag = [m.ti, m.ci, m.i, m.copy].join('|');
+      let any = false;
+      for (const [o, info, p] of pairs) {
+        const src = cur(o);
+        if (S.dup.auto === 'none') {
+          if (ALS.version(doc).major < 10) ALS.params.clear(doc, T, p);
+          continue;
+        }
+        if (!src) continue;
+        any = true;
+        ALS.params.write(
+          doc,
+          T,
+          p,
+          S.dup.auto === 'same'
+            ? src
+            : mutPts(
+                stream(S, 'dupv', tag, o),
+                info,
+                { ...S.pauto, depth: Math.max(0.25, S.pauto.depth) },
+                src,
+                span,
+                S.intensity,
+              ),
+        );
+      }
+      if (S.dup.auto === 'varied' && !any) {
+        const al = stream(S, 'dupf', tag),
+          fl = pairs.filter(([, i]) => i.kind === 'float' && hasRange(i));
+        for (let k = 0; k < 3 && fl.length; k++) {
+          const [, info, p] = fl.splice(Math.floor(al.u() * fl.length), 1)[0];
+          ALS.params.write(
+            doc,
+            T,
+            p,
+            genPts(
+              al,
+              info,
+              { ...S.pauto, depth: Math.max(0.4, S.pauto.depth) },
+              span,
+              S.intensity,
+              null,
+            ),
+          );
+        }
+      }
+    }
+  }
+}
+
+ALS.ui.mount({
+  id: 'scrambler',
+  ghost: true,
+  laneToggles: true,
+  verb: 'Scrambling',
+  /* Settings. The short keys are stored in localStorage and in tests/presets.json, so renaming one
+     needs a migration. Chances are 0–1 and get scaled by intensity.
+       grid: beats a cut or move snaps to · vars: versions per download · ghost: show original clips
+       chop: amt cut density, scr shuffle slices, rep repeat previous slice, drop drop slices
+       trim: amt chance, max most of the piece it can cut
+       ext: amt chance, max longest stretch (×), loop loop size from stutter (0) to whole piece (1)
+       disp: amt chance, range bars either way, cross allow other tracks, jump chance to jump
+       auto: on automation follows moved clips, chance a piece carries it
+       dev: amt chance per chain, mode shuffle/reverse/rotate/mixed, racks include rack chains
+       notes: pitch/oct/time/len/drop/rat chances, range semitones, vel velocity spread
+       dup: amt chance per chain, group adjacent devices copied (1–3 or mixed), copies up to, auto none/same/varied
+       pauto (picked parameters): mode both/generate/mutate, depth, shape, every (beats), density
+       tempo: mode generate/mutate, depth ±BPM, every (bars), density, shape */
+  defaults: {
+    algo: 'white',
+    params: {},
+    seed: 'tape-melt-07',
+    grid: 0.25,
+    intensity: 1,
+    vars: 1,
+    ghost: true,
+    chop: { on: true, amt: 0.12, scr: 0.35, rep: 0.12, drop: 0.05 },
+    trim: { on: true, amt: 0.15, max: 0.5 },
+    ext: { on: true, amt: 0.12, max: 3, loop: 0.3 },
+    disp: { on: true, amt: 0.1, range: 4, cross: false, jump: 0.35 },
+    auto: { on: true, chance: 1 },
+    dev: { on: true, amt: 0.6, mode: 'shuffle', racks: false },
+    notes: {
+      on: false,
+      pitch: 0.15,
+      range: 5,
+      oct: 0.05,
+      vel: 0.25,
+      time: 0.1,
+      len: 0.15,
+      drop: 0.05,
+      rat: 0.05,
+    },
+    dup: { on: false, amt: 0.4, group: 1, copies: 1, auto: 'varied' },
+    pauto: { on: true, mode: 'both', depth: 0.6, shape: 'mixed', every: 4, density: 0.5 },
+    tempo: { on: false, mode: 'generate', depth: 20, every: 4, density: 0.5, shape: 'ramps' },
+  },
+  formats: { semi: (v) => '±' + Math.round(v) + ' st', pmbpm: (v) => '±' + Math.round(v) + ' BPM' },
+  demo: () => {
+    const m = demoExtras(demoModel());
+    CURM = m;
+    SEL.add('d1');
+    SEL.add('d4');
+    return m;
+  },
+  legend: [
+    ['background:transparent;outline:1px solid #8a8a86', 'Original clip'],
+    ['background:#8bc5ff', 'Scrambled piece'],
+    ['background:#8bc5ff;outline:2px solid var(--acc)', 'Moved'],
+    ['background:#8bc5ff;outline:2px dashed #fff', 'Jumped track'],
+    [
+      'background:repeating-linear-gradient(90deg,#8bc5ff 0 5px,#1c1c1e 5px 6px)',
+      'Looped (ticks = repeats)',
+    ],
+    ['background:linear-gradient(#f2f1ec,#f2f1ec) center/100% 2px no-repeat', 'New automation'],
+    [
+      'background:repeating-linear-gradient(90deg,#9a9a96 0 3px,transparent 3px 6px) center/100% 2px no-repeat',
+      'Original automation',
+    ],
+    ['', 'Click a track name to leave it alone'],
+  ],
+  labels: { one: 'Download scrambled set', many: (n) => `Download ${n} scrambled versions` },
+  fileName: (base, S) => `${base} - ${ALS.algos.find((a) => a.id === S.algo).name} ${S.seed}`,
+  zipName: (base) => `${base} scrambled`,
+  onLoad(m, S, ctx) {
+    const sc = ALS.scan(ctx.set.doc);
+    sc.tracks.forEach((t, ti) =>
+      t.clips.forEach((el, ci) => {
+        if (el.tagName === 'MidiClip') {
+          const c = m.tracks[ti].clips[ci];
+          c.notes = ALS.notes.read(el);
+          c.notesLocked = ALS.notes.locked(el);
+        }
+      }),
+    );
+    m.cat = ALS.params.catalog(ctx.set.doc);
+    CURM = m;
+    SEL.clear();
+    OPEN.clear();
+    renderPicker();
+    const [lo, hi] = tempoRange(m.cat.tempo);
+    $('thint').textContent =
+      `This set’s tempo lane runs ${Math.round(lo)}–${Math.round(hi)} BPM, so the tempo stays inside it. Unwarped audio keeps its length in seconds, so it drifts against the grid as the tempo moves, just as it would in Live.`;
+  },
+  preview(M, S) {
+    const plan = makePlan(M, S),
+      live = (t) => isOn(S, t);
+    const lanes = M.tracks.map((t, i) => ({
+      key: t.key,
+      name: t.name + (t.frozen ? ' (frozen)' : ''),
+      color: colOf(t.color),
+      off: !live(t),
+      ghost: t.clips.map((c) => ({ a: c.s, d: c.e - c.s })),
+      pieces: plan.tracks[i].pieces.map((p, k) => {
+        let notes = null;
+        if (p.c.midi && p.c.notes) {
+          const src =
+            S.notes.on && live(t) && !p.c.locked
+              ? mutateNotes(p.c.notes, stream(S, t.key, 'notes', k), S, p.c.notesLocked)
+              : p.c.notes;
+          notes = pieceNotes(p, src);
+        }
+        return {
+          a: p.a,
+          d: p.d,
+          color: colOf(p.c.color >= 0 ? p.c.color : t.color),
+          dim: p.pristine,
+          mark: p.f & FLAG.JUMPED ? 'jumped' : p.f & FLAG.MOVED ? 'moved' : null,
+          ticks:
+            p.on && p.le > p.ls
+              ? { first: p.a + (p.le - (p.ls + p.sr)) / p.k, period: (p.le - p.ls) / p.k }
+              : null,
+          label: p.c.name,
+          notes,
+        };
+      }),
+    }));
+    const ap = autoPreview(M, S, plan);
+    lanes.push(...ap.lanes);
+    return { lanes, plan, M, stats: statsHTML(plan.T, S, ap) };
+  },
+  renderExtra(el, pv, S) {
+    renderChains(el, pv.plan, pv.M, S);
+  },
+  build,
+  init() {
+    ALS.ui.algoPicker('algs', 'paramrow');
+    ALS.ui.seg(
+      'grid',
+      [
+        [0.125, '1/32'],
+        [0.25, '1/16'],
+        [0.5, '1/8'],
+        [1, '1/4'],
+        [2, '1/2'],
+        [4, '1 bar'],
+      ],
+      'grid',
+    );
+    ALS.ui.seg(
+      'devmode',
+      [
+        ['shuffle', 'Shuffle'],
+        ['reverse', 'Reverse'],
+        ['rotate', 'Rotate'],
+        ['mixed', 'Mixed'],
+      ],
+      'dev.mode',
+    );
+    ALS.ui.seg(
+      'dupgroup',
+      [
+        [1, 'One device'],
+        [2, 'Pair'],
+        [3, 'Triplet'],
+        ['mixed', 'Mixed'],
+      ],
+      'dup.group',
+    );
+    ALS.ui.seg(
+      'dupauto',
+      [
+        ['none', 'None'],
+        ['same', 'Same'],
+        ['varied', 'Varied'],
+      ],
+      'dup.auto',
+    );
+    ALS.ui.seg(
+      'pamode',
+      [
+        ['both', 'Mutate, or generate if empty'],
+        ['generate', 'Generate'],
+        ['mutate', 'Mutate only'],
+      ],
+      'pauto.mode',
+    );
+    ALS.ui.seg(
+      'pashape',
+      [
+        ['steps', 'Steps'],
+        ['ramps', 'Ramps'],
+        ['mixed', 'Mixed'],
+      ],
+      'pauto.shape',
+    );
+    ALS.ui.seg(
+      'paevery',
+      [
+        [0.25, '1/16'],
+        [1, '1/4'],
+        [4, '1 bar'],
+        [16, '4 bars'],
+      ],
+      'pauto.every',
+    );
+    ALS.ui.seg(
+      'tmode',
+      [
+        ['generate', 'Generate'],
+        ['mutate', 'Mutate existing'],
+      ],
+      'tempo.mode',
+    );
+    ALS.ui.seg(
+      'tevery',
+      [
+        [1, '1 bar'],
+        [2, '2'],
+        [4, '4'],
+        [8, '8 bars'],
+      ],
+      'tempo.every',
+    );
+    ALS.ui.seg(
+      'tshape',
+      [
+        ['ramps', 'Ramps'],
+        ['steps', 'Steps'],
+        ['mixed', 'Mixed'],
+      ],
+      'tempo.shape',
+    );
+    pickerEvents();
+    renderPicker();
+  },
+  expose: (S, st) => ({
+    makePlan: () => makePlan(st().model || st().demo, S()),
+    select: (ids) => {
+      SEL.clear();
+      for (const i of ids) SEL.add(String(i));
+      renderPicker();
+    },
+    catalog: () => {
+      const c = CURM && CURM.cat;
+      return (
+        c && {
+          tempo: c.tempo,
+          tracks: c.tracks.map((t) => ({
+            ti: t.ti,
+            name: t.name,
+            devices: t.devices.map((d) => ({ label: d.label, params: d.params })),
+          })),
+        }
+      );
+    },
+  }),
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+{
+  "_about": "Settings used by golden.py. Each preset is deep-merged into the scrambler's defaults (ALSC.DEF()), then run once per algorithm. 'select' picks parameters for parameter automation: every automated one and/or every Nth unmapped one in catalog order.",
+  "default": {
+    "settings": {}
+  },
+  "heavy": {
+    "settings": {
+      "intensity": 1.5,
+      "grid": 0.125,
+      "chop": {"amt": 0.5, "scr": 0.6, "rep": 0.4, "drop": 0.15},
+      "trim": {"amt": 0.5},
+      "ext": {"amt": 0.5, "max": 5, "loop": 0.2},
+      "disp": {"amt": 0.5, "range": 8, "cross": true, "jump": 0.4},
+      "dev": {"amt": 1, "racks": true, "mode": "mixed"},
+      "params": {"drunk": 20, "chaos": 372, "weather": 4, "euclid": 12, "automaton": 110, "breakcore": 5}
+    }
+  },
+  "features": {
+    "settings": {
+      "notes": {"on": true, "pitch": 0.4, "oct": 0.15, "vel": 0.6, "time": 0.3, "len": 0.3, "drop": 0.2, "rat": 0.2},
+      "dup": {"on": true, "amt": 1, "group": "mixed", "copies": 3, "auto": "varied"},
+      "pauto": {"on": true, "mode": "both", "depth": 0.8, "shape": "mixed", "every": 1, "density": 0.6},
+      "tempo": {"on": true, "mode": "generate", "depth": 40, "every": 2, "density": 0.7, "shape": "ramps"},
+      "auto": {"on": true, "chance": 0.5},
+      "dev": {"racks": true, "amt": 0.8},
+      "disp": {"cross": true, "amt": 0.3}
+    },
+    "select": {"automated": true, "every": 23}
+  }
+}
