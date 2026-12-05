@@ -181,6 +181,11 @@ const { clamp01, mulberry, MAXC } = ALS.rand,
    order of draws from a stream, changes every output. */
 const stream = (S, ...labels) =>
   ALS.algo(S.algo, ALS.rand.seed(S.seed, ...labels), (S.params || {})[S.algo]);
+/* A chance (0–1) scaled by master intensity I (0–2). Up to 100% it scales linearly. Above 100% it
+   compounds, 1 − (1 − p)^I, so it climbs towards certainty but only reaches it when the chance
+   itself is 100%. Plain p × I reached 100% at 200% for any chance of 50% or more: every grid line
+   cut, every piece looped. */
+const boost = (p, I) => (I <= 1 ? clamp01(p * I) : 1 - Math.pow(1 - clamp01(p), I));
 /* a track the scrambler may change: not switched off on the timeline and not frozen */
 const isOn = (S, tr) => !S.off.has(tr.key) && !tr.frozen;
 /* the most pieces one track may hold before chopping stops */
@@ -245,10 +250,10 @@ function makePlan(M, S) {
     if (S.chop.on) {
       const al = A('chop'),
         out = [],
-        p = clamp01(S.chop.amt * I),
-        q = clamp01(S.chop.scr * I),
-        pr = clamp01(S.chop.rep * I),
-        pd = clamp01(S.chop.drop * I);
+        p = boost(S.chop.amt, I),
+        q = boost(S.chop.scr, I),
+        pr = boost(S.chop.rep, I),
+        pd = boost(S.chop.drop, I);
       for (const P of ps) {
         if (P.c.locked || out.length > MAXP) {
           out.push(P);
@@ -299,7 +304,7 @@ function makePlan(M, S) {
     // trim (Shorten): cut up to trim.max off a piece's head (35% of the time) or tail
     if (S.trim.on) {
       const al = A('trim'),
-        p = clamp01(S.trim.amt * I);
+        p = boost(S.trim.amt, I);
       ps = ps.map((P) => {
         if (P.c.locked || P.d < 2 * g - 1e-9 || !al.gate(p, P.a)) return P;
         let t = Math.max(g, Math.round((al.u() * (P.d - g) * S.trim.max) / g) * g);
@@ -314,7 +319,7 @@ function makePlan(M, S) {
     // extend: loop a fragment of the piece (MIDI, warped audio) or run unwarped audio on into its sample
     if (S.ext.on) {
       const al = A('ext'),
-        p = clamp01(S.ext.amt * I);
+        p = boost(S.ext.amt, I);
       ps = ps.map((P) => {
         if (P.c.locked || !al.gate(p, P.a)) return P;
         const nd = Math.max(P.d + g, Math.round((P.d * (1 + al.u() * (S.ext.max - 1))) / g) * g);
@@ -339,9 +344,9 @@ function makePlan(M, S) {
     // disperse: move a piece up to disp.range bars either way, maybe onto another track (dest)
     if (S.disp.on) {
       const al = A('disp'),
-        p = clamp01(S.disp.amt * I),
+        p = boost(S.disp.amt, I),
         R = S.disp.range * 4,
-        pj = clamp01(S.disp.jump * I),
+        pj = boost(S.disp.jump, I),
         oth = S.disp.cross ? (pool[tr.kind] || []).filter((i) => i !== ti) : [];
       ps = ps.map((P) => {
         if (P.c.locked || !al.gate(p, P.a)) return P;
@@ -408,7 +413,7 @@ function makePlan(M, S) {
       };
       if (S.dup.on) {
         const ad = stream(S, tr.key, 'dup', ch.ci);
-        if (ad.gate(clamp01(S.dup.amt * I), 0)) {
+        if (ad.gate(boost(S.dup.amt, I), 0)) {
           const size = S.dup.group === 'mixed' ? 1 + Math.floor(ad.u() * 3) : +S.dup.group || 1,
             cands = segsOf().filter(([x, y]) => y - x >= size);
           if (cands.length) {
@@ -426,7 +431,7 @@ function makePlan(M, S) {
       }
       if (S.dev.on) {
         const al = stream(S, tr.key, 'dev', ch.ci);
-        if (al.gate(clamp01(S.dev.amt * I), 0)) {
+        if (al.gate(boost(S.dev.amt, I), 0)) {
           for (const [x, y] of segsOf()) {
             const n = y - x;
             if (n < 2) continue;
@@ -501,10 +506,10 @@ function enumVals(info, pts) {
 }
 /* generate: breakpoints where the algorithm cuts the song on the chosen grid, values pulled from the parameter's resting value */
 function genPts(al, info, A, span, I, ex) {
-  const cuts = al.cuts(0, span, A.every, clamp01(A.density * Math.min(I, 1.5))),
+  const cuts = al.cuts(0, span, A.every, boost(A.density, Math.min(I, 1.5))),
     b = [0, ...cuts, span],
     out = [],
-    dep = clamp01(A.depth * I);
+    dep = boost(A.depth, I);
   // callers only generate floats that have a range; the fallback keeps a switch at its resting value
   const rest = Number.isFinite(info.manual) ? info.manual : 0,
     [lo, hi] = rangeOf(info, ex) || [rest, rest],
@@ -535,7 +540,7 @@ function genPts(al, info, A, span, I, ex) {
 }
 /* mutate: jitter every breakpoint by up to depth, and add a few new ones between them */
 function mutPts(al, info, A, orig, span, I) {
-  const dep = clamp01(A.depth * I);
+  const dep = boost(A.depth, I);
   if (info.kind === 'bool')
     return orig.map((p) => ({ t: p.t, v: al.u() < dep * 0.5 ? !p.v : p.v }));
   if (info.kind === 'enum') {
@@ -559,7 +564,7 @@ function mutPts(al, info, A, orig, span, I) {
     if (!b || t <= a.t) return a.v;
     return a.v + ((b.v - a.v) * (t - a.t)) / (b.t - a.t || 1);
   };
-  for (const t of al.cuts(0, span, A.every, clamp01(A.density * 0.5 * Math.min(I, 1.5))))
+  for (const t of al.cuts(0, span, A.every, boost(A.density * 0.5, Math.min(I, 1.5))))
     out.push({ t, v: cl(at(t) + j()) });
   return out.sort((a, b) => a.t - b.t);
 }
@@ -587,7 +592,7 @@ function tempoCurve(M, S, span, ex) {
     dep = A.depth * Math.min(I, 2);
   if (A.mode === 'mutate' && ex && ex.length)
     return { pts: ex.map((p) => ({ t: p.t, v: cl(p.v + (al.u() * 2 - 1) * dep) })), lo, hi };
-  const cuts = al.cuts(0, span, A.every * 4, clamp01(A.density * Math.min(I, 1.5))),
+  const cuts = al.cuts(0, span, A.every * 4, boost(A.density, Math.min(I, 1.5))),
     b = [0, ...cuts, span],
     out = [];
   for (let i = 0; i < b.length - 1; i++) {
@@ -604,7 +609,7 @@ function mutateNotes(notes, al, S, locked) {
   const N = S.notes,
     I = S.intensity,
     g = S.grid,
-    ch = (x) => clamp01(x * I),
+    ch = (x) => boost(x, I),
     out = [];
   for (const n of notes) {
     if (!locked && al.gate(ch(N.drop), n.t)) continue;

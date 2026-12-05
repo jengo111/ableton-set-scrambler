@@ -64,35 +64,35 @@
   "problems": []
  },
  "abletoolz/10.0.1.als|heavy|automaton": {
-  "sha256": "08ae74d307347bc83d6bc4ab757e94337045376d45e5b8a193bdb284143c7f3a",
+  "sha256": "7c9f476469671459269d1693bfba77c8859b8e763c47b549988cb916e76efe6c",
   "problems": []
  },
  "abletoolz/10.0.1.als|heavy|breakcore": {
-  "sha256": "351cc1111d59c55c3e48df09355f41b697801ed67408043e2e710f25330daea9",
+  "sha256": "d57ad3f63da5cdad000d1dc319ca3c33ffc2804a61cb8e7d4752c6fd4733db15",
   "problems": []
  },
  "abletoolz/10.0.1.als|heavy|chaos": {
-  "sha256": "2891510163cbf3048ddcdf56eb07307f740dd46100a19eec6e044cea8be69c87",
+  "sha256": "cb2e27f45e854b041d693c42b71381e2296a54e138522024d98a2c8c0299b0ed",
   "problems": []
  },
  "abletoolz/10.0.1.als|heavy|drunk": {
-  "sha256": "13b62cc77a0b13af4742135daebe54b8ae6e077584913e0d52dc5e194fc1136b",
+  "sha256": "9efd9ac3961681ba7e450fd52bc829e4e9ba3cf430c11ef052fc6dcca05a4305",
   "problems": []
  },
  "abletoolz/10.0.1.als|heavy|euclid": {
-  "sha256": "cbb48b8c195c0356c8404b0f55db2c8f7e8b83fc97572727d680944d7bef5cf0",
+  "sha256": "835b79ddfc6ab6f1e34bbc3ab88434a5ed9ffee19624f1d3f0a66b98a72a1717",
   "problems": []
  },
  "abletoolz/10.0.1.als|heavy|golden": {
-  "sha256": "8e244ac4ea2e84a16e1dc5ec709d6bdaae2950437adf6f0d02e3c31981a14957",
+  "sha256": "5351bd43b04708ae284cecd320d7c616d21fcd76c34e166b2cb22020318460c6",
   "problems": []
  },
  "abletoolz/10.0.1.als|heavy|weather": {
-  "sha256": "5f6e27ad987c8d2a275955dcaab067e7dde2a6090c89441c4cb8a88a5b6ed547",
+  "sha256": "e779f200c8894d9286a6e5fccf769599c37e9ae395e71249acfba6517216d8a2",
   "problems": []
  },
  "abletoolz/10.0.1.als|heavy|white": {
-  "sha256": "c9877b96139fecd13a1b898fe5b9c85259a0319bde2599c52e291dd3d30e5ed4",
+  "sha256": "aa35b315de40d2a45b4205f8175d1c27dda7537554b73b9c63fb76e2307a1d02",
   "problems": []
  },
  "abletoolz/10.0.6.als|default|automaton": {
@@ -160,35 +160,35 @@
   "problems": []
  },
  "abletoolz/10.0.6.als|heavy|automaton": {
-  "sha256": "5218f49d636ae5843b83b131d876e4271e4a5754b5bc4275c4dc977ddfc9609a",
+  "sha256": "2f8966fc4a166586b2ed5255dc8ed9da9b6ae8a78f56c5c640ddc9dfa12d7b19",
   "problems": []
  },
  "abletoolz/10.0.6.als|heavy|breakcore": {
-  "sha256": "ea76224f28029bee8d4f8221018a318ab23057e1962ced096fa323c5a174bf16",
+  "sha256": "acfbceffff26ae1edd0be85428a0c0188679b9ff7a5ca6e4d2335c7727b98613",
   "problems": []
  },
  "abletoolz/10.0.6.als|heavy|chaos": {
-  "sha256": "00642cc657b75ba358b3dfccf3c620b639ee2c93c6eed65ee7d95f707ee8fe1f",
+  "sha256": "7dbb2920abb3a68b1c14a2e748ab29275c74153ef7f84b44368f36f3ede3a1bc",
   "problems": []
  },
  "abletoolz/10.0.6.als|heavy|drunk": {
-  "sha256": "8f6baf1ca5387d331cc044f870e6e73e365a2938c42bc6d10435fa88ce744d4e",
+  "sha256": "242e2dbece1e2a04fa38493748d00319c8d3649c012385a4d14355553f985c94",
   "problems": []
  },
  "abletoolz/10.0.6.als|heavy|euclid": {
-  "sha256": "6dffecc2318ceac7869dec0003783781d1bb7ed3e07357268c921c5f59a751d1",
+  "sha256": "304b9ce43295bca46bc118277dc5b90fc8fb060ff5113c9778cca72fcec4c1c1",
   "problems": []
  },
  "abletoolz/10.0.6.als|heavy|golden": {
-  "sha256": "b1eb6c6b0baff6a1b4064083e7ae143a99621108f226dc78c35d55d48690b20f",
+  "sha256": "484f75e90d8c549b5d3fe153969d103fb76834e074f422f3471c4bc832719571",
   "problems": []
  },
  "abletoolz/10.0.6.als|heavy|weather": {
-  "sha256": "af32b37583a20d651ee9dd921daeb78746a3dc9d0f5b54e682a60677f89cef23",
+  "sha256": "0cdce773afdb725e458de54811b2c16e0c790d7f826969044fdda864566a9a9e",
   "problems": []
  },
  "abletoolz/10.0.6.als|heavy|white": {
-  "sha256": "83ce8b49c7b3a89550eb3416f813ac090f41731f935b370226a034263c09d2ad",
+  "sha256": "7161c65eee048e28cbe6d950e8976e63c1467d2dcf01dd3041767715adb14eae",
   "problems": []
  },
  "abletoolz/10.1.18.als|default|automaton": {
@@ -256,35 +256,35 @@
   "problems": []
  },
  "abletoolz/10.1.18.als|heavy|automaton": {
-  "sha256": "01866eb960b67fdc191766a79f6798a7c89c17292dc2af3c8a5c2137e7a1b1d1",
+  "sha256": "ff04d91f7553af664ace0897f553e94acd24eadf9af8edbe92010587c9e21d04",
   "problems": []
  },
  "abletoolz/10.1.18.als|heavy|breakcore": {
-  "sha256": "97265fb8e65631e21e63d407ca188698c5e39ba766d759afb5db6363f6cbe7ac",
+  "sha256": "c1d3892664b4b977fae3310bcd75ec625e35d271ea583a92549aa5f344a36edd",
   "problems": []
  },
  "abletoolz/10.1.18.als|heavy|chaos": {
-  "sha256": "37d3f84fd27c603c1075df6c990d40dd8bebb1836b576f520d2926c3e3f1edf7",
+  "sha256": "7e09fe66aa59b1cdc580ead2063b98c8373ececc818b27b334dcb7c293c7d2d0",
   "problems": []
  },
  "abletoolz/10.1.18.als|heavy|drunk": {
-  "sha256": "ebcb7c16e0f27481543dc5b753591c438106a00415333e3b857599f0de7fb21c",
+  "sha256": "a0d28d755d6aaa182694c17fbc37e1e47a9124db38209dcfc5427005157d443c",
   "problems": []
  },
  "abletoolz/10.1.18.als|heavy|euclid": {
-  "sha256": "a979b3a0953a86dbfbbf3ab3ee51c8bc09bd8c9b4a8436e3b202fbbd92b1d55c",
+  "sha256": "3bfc59483ba38c665cc66e837775d9e4bc53b98eba8302bed8c3fc1a25ae782e",
   "problems": []
  },
  "abletoolz/10.1.18.als|heavy|golden": {
-  "sha256": "e8a2ad003e6bdfb0fb45572c7ec6ef5242355d69d2d925a2d6c7173497f7dfbe",
+  "sha256": "9e81445ed1100949232dfaba69f6e9eefb783f5cbed2d799f19edca544b6a336",
   "problems": []
  },
  "abletoolz/10.1.18.als|heavy|weather": {
-  "sha256": "c8d651b12a50cc3ec506156dc1a49fd5d7ec54a92f375f2f9f0886ecff1714b2",
+  "sha256": "0289bfeb055751f516a942778226210ab2ffd243b9e202a75f23e789f3d2730b",
   "problems": []
  },
  "abletoolz/10.1.18.als|heavy|white": {
-  "sha256": "1ea1a583c6624c94ed92e9995355439f8810a26003e68e74ebdef0f4252e2877",
+  "sha256": "fbf85b88d6313d743dfc8ac0a2e0b459b2acc4d454999a8404fff0567a7e2ed3",
   "problems": []
  },
  "abletoolz/10.1.30.als|default|automaton": {
@@ -448,35 +448,35 @@
   "problems": []
  },
  "abletoolz/11.0.0.als|heavy|automaton": {
-  "sha256": "6d11a5073916b83b8e9da6de0c6969b99d319da7e0beb3b09a7d8dc9621e9306",
+  "sha256": "2983ce0f023b81a83f30988fda5bc3c7af3c8c3a055b9cd1e18a4b4441363dc5",
   "problems": []
  },
  "abletoolz/11.0.0.als|heavy|breakcore": {
-  "sha256": "b603040bed017ec8bca718c495029fa68fbce898a3a0140ccc034d4ebf5b3408",
+  "sha256": "16ee959c2f335c395aa9c171f7179f2bd06c63901de0b2bd90b12bfddc2f54fd",
   "problems": []
  },
  "abletoolz/11.0.0.als|heavy|chaos": {
-  "sha256": "54a4993cc4da3f6e8b1a841b6ab8516b68cb7b5153d8718bae34f8c6fd0597d8",
+  "sha256": "14eeb1457fabce8577d13361c48ac50227df555d581e6e52b14029572f1f415c",
   "problems": []
  },
  "abletoolz/11.0.0.als|heavy|drunk": {
-  "sha256": "9099f4eba796ce46b45ac57227366118aecdb72be48d4ff8d1f22b660121b012",
+  "sha256": "8625ca8da2ad477dbeeb65cc1cc583e7bf4d4b3cdb8e6d11a14f25a0550f947d",
   "problems": []
  },
  "abletoolz/11.0.0.als|heavy|euclid": {
-  "sha256": "9c5551c160bd517e53ec12a9d15d32bbe436fe92d62e4e330d9b398287204471",
+  "sha256": "34b3113669512f59334031a84a85e182fecb7aafb81275699c4e6cc17862ecf4",
   "problems": []
  },
  "abletoolz/11.0.0.als|heavy|golden": {
-  "sha256": "f1711266f944ef3ef1b1d8a0bf58fb18e27568c19e56835476502fc7d6376a17",
+  "sha256": "6cb6aa4f757513dc186ce15962afb6857518204dca1855be70451cc81ff3073d",
   "problems": []
  },
  "abletoolz/11.0.0.als|heavy|weather": {
-  "sha256": "309fff6333d17da138214e56c2a55efb81154d870ca91c855f8aaebff012bac1",
+  "sha256": "772b9763fd229105d2eab78da1b4b04e9706945a211f1f082a3594cf5c320151",
   "problems": []
  },
  "abletoolz/11.0.0.als|heavy|white": {
-  "sha256": "192d6f6d71ec2846c790b9fdb9bd817facbd2b941a09f874b145a49228a7e4a6",
+  "sha256": "542ebe39a4a75fb146bb5025edabc2ba724ea4780d8a25b5cab540c49e13683f",
   "problems": []
  },
  "abletoolz/11.0.12.als|default|automaton": {
@@ -544,35 +544,35 @@
   "problems": []
  },
  "abletoolz/11.0.12.als|heavy|automaton": {
-  "sha256": "8971b3923b20b8814c1e437e036a67ffef4af1997b2a957c68d76826f7eb9e44",
+  "sha256": "9ac0a9fd1680f1591e83904bb44805775087f87216e821141018fede7732834c",
   "problems": []
  },
  "abletoolz/11.0.12.als|heavy|breakcore": {
-  "sha256": "9cd0cbc059b5b203b3db86d36e6a15d9fd83007b16218be7c8b9b0beb0f48ca9",
+  "sha256": "abee102233515e0ebc0e6ce139f76c9cd4b21f94507aad922c47572429f21b30",
   "problems": []
  },
  "abletoolz/11.0.12.als|heavy|chaos": {
-  "sha256": "11cfc96b79ea9f335e37ff937347012c0ab6f30de695e877ac830eb7728a3424",
+  "sha256": "eb4f9f9a01759c96dcd74e7d4ea96f97666d19651e3b08ee0d341898e2035412",
   "problems": []
  },
  "abletoolz/11.0.12.als|heavy|drunk": {
-  "sha256": "08f4677ad78debeb5d3ce4cfc44cd68e24aff8b0fcb109d514de864b120825a8",
+  "sha256": "738de1541d618cb0c764681c6790710527b72f8ad47514ed7f5efea7a8b93679",
   "problems": []
  },
  "abletoolz/11.0.12.als|heavy|euclid": {
-  "sha256": "5951319d73d585d7a6940d4630a68386a35898a0aea4cbb327c8d75049799200",
+  "sha256": "27ae9116b34408f32dbe0c5447bddb14bc82d86a33bfd49e6ac1c06b6ccc4197",
   "problems": []
  },
  "abletoolz/11.0.12.als|heavy|golden": {
-  "sha256": "f767b5d00f5bc9f9904cdb565a388fc80cb2e8b8ca394a6786b8bc4e8f400f4d",
+  "sha256": "6bfdd61824c71e6618f23433b457e2100305b25628f6c12f0d4bf44f9ce598d6",
   "problems": []
  },
  "abletoolz/11.0.12.als|heavy|weather": {
-  "sha256": "85841b6c25d4439dae34d60fe0038f775b9b601e105473565b25e82524cd50e9",
+  "sha256": "eadb491a2f59f0e9c4535787bf337b036d97003a783aa746d72575351f96504e",
   "problems": []
  },
  "abletoolz/11.0.12.als|heavy|white": {
-  "sha256": "f2b7750088c1c2beecb733b739482848541b199a24a123b208b4438393e34462",
+  "sha256": "a6cdb44306a9f1bda70686f8cd61d59fabc284d448f47494a08cf3a36cce6043",
   "problems": []
  },
  "abletoolz/11.2.10.als|default|automaton": {
@@ -1216,35 +1216,35 @@
   "problems": []
  },
  "abletoolz/9.0.1.als|heavy|automaton": {
-  "sha256": "9c839f16f8f3a3c547a13f485b97cb932efa09e4eec2602d9c902369158966c7",
+  "sha256": "c64027af31a47ce2a8401b955d0a793811781d5ce4f743286c59a95fea1cfd48",
   "problems": []
  },
  "abletoolz/9.0.1.als|heavy|breakcore": {
-  "sha256": "0f264812d6166f3e056fd063dd9345e46d27063f105c9db916b1b4c5f762f558",
+  "sha256": "22c6607aee8b6961d63becb8037e4144a41d19174363ba3bad66c1c5cf48e55d",
   "problems": []
  },
  "abletoolz/9.0.1.als|heavy|chaos": {
-  "sha256": "b8e9d884f73d243525c70b405d8d7afdf40733ba0d79239f13fe0db23eb9b43b",
+  "sha256": "b0eb6ca8ba8201f9932758c8537eb6dccb112959e67bf59e1c3ce17fa38f99c1",
   "problems": []
  },
  "abletoolz/9.0.1.als|heavy|drunk": {
-  "sha256": "2341034d35c7c922f6e6fdb6b067035b8ee0b6be069a2bd8a42346aeaf67e658",
+  "sha256": "6ce87698f84615e707e013ad1f423c59c638673c2fd18d7ab9717d9f0dfd96b4",
   "problems": []
  },
  "abletoolz/9.0.1.als|heavy|euclid": {
-  "sha256": "af2f2a1bed1dc6f631678ae003585abbffcb37db847d52b637275a7091a9b0aa",
+  "sha256": "9a200b3b3d33d1e30e86e3534d98666cc1e93c4be5bcee547ef6e90c39b1e5c5",
   "problems": []
  },
  "abletoolz/9.0.1.als|heavy|golden": {
-  "sha256": "c24486096401db524e892d8f8ac87c3db60950a600284f120cfe0fe63ef2f02c",
+  "sha256": "e41e09ad20dd25c91e2d9b8d0c18ec87671b11dac1d0986482475216e2b3c566",
   "problems": []
  },
  "abletoolz/9.0.1.als|heavy|weather": {
-  "sha256": "3981b70aa82a3b0a8bf42fb5e59c67226d422e73c2da222e023e3591ffbcd600",
+  "sha256": "f2f6db02b20b82d7ca54eca1c809cc876a8a6e572a666cf7c1cf5e584af4dc4d",
   "problems": []
  },
  "abletoolz/9.0.1.als|heavy|white": {
-  "sha256": "d2c30c4b45d2d6f35dbb9c6dcf5a55d54d77af274497b7446f6e6f190949a9cd",
+  "sha256": "76c34173810bf43db661415ce536bcdb079de7d0940c0ca26cb8225e3ec7bc71",
   "problems": []
  },
  "abletoolz/9.6.0.als|default|automaton": {
@@ -1312,35 +1312,35 @@
   "problems": []
  },
  "abletoolz/9.6.0.als|heavy|automaton": {
-  "sha256": "cd1bf8d85b84397d7813338336798da02f149915d6318ca0571e8861aabffbba",
+  "sha256": "29bb3350ab9c436563917582f9afb07dd50b3b1e0acf6e7f488e602e86ba2a4c",
   "problems": []
  },
  "abletoolz/9.6.0.als|heavy|breakcore": {
-  "sha256": "c48cc807e609addae2a5c131ea7b58d59deeea9647829be85d0d9bc033c7aca8",
+  "sha256": "ecab1c2766993b54ef9c221ad730959072635d71cf09bda1b8a13f6190c14211",
   "problems": []
  },
  "abletoolz/9.6.0.als|heavy|chaos": {
-  "sha256": "56f99c0b2d21df6b21049452010786e0fd3e8c5a1450801b690988c93ec6540f",
+  "sha256": "bf8dd53d77e353814272dd4818ce9b986e30c23a397664fe0254a48ac00974c6",
   "problems": []
  },
  "abletoolz/9.6.0.als|heavy|drunk": {
-  "sha256": "87f8bc45d68022295fe01f4cb59c4b7cfd13332872f9efc255ecad97f5d4f5b4",
+  "sha256": "7c0fb3fbcdfb2831630c44b832490931d25a27e51da986fba72c939313b51606",
   "problems": []
  },
  "abletoolz/9.6.0.als|heavy|euclid": {
-  "sha256": "1a34c57387dedda32ccfa8a6e0d49b6a6798a4154c4ec28dbb3ae0aabe3980d4",
+  "sha256": "94842cbe1803c7323039673cf28dc2d59caddb1e9aeddcb3b92bd00b369f4da7",
   "problems": []
  },
  "abletoolz/9.6.0.als|heavy|golden": {
-  "sha256": "3636c4e3de357bd08fe896048828637bd969df3bef8be4d60f618779fcb6eee7",
+  "sha256": "34e2dba71f5d8734639161201f6fafae448e7b2622eaf9c48f84502eac5f4efc",
   "problems": []
  },
  "abletoolz/9.6.0.als|heavy|weather": {
-  "sha256": "5055c41222c04d456cb391999dbbca9dd58b1152a9cfae222f79ef5c3cd057e5",
+  "sha256": "4e21985570d48da83ee09b22b85f80afb8087ef701f9f1a19daca18132cc3740",
   "problems": []
  },
  "abletoolz/9.6.0.als|heavy|white": {
-  "sha256": "2eaf0ad1043e41942d6c545fb1a8393a0a379479141f2d42b53d65f4f0e96fa1",
+  "sha256": "404de5c2ea66fde353c96a4321211dc99788da56873a64b412a9c50213662f1c",
   "problems": []
  },
  "dawtool/L12-automation.als|default|automaton": {
@@ -1600,35 +1600,35 @@
   "problems": []
  },
  "dawtool/example-140.als|heavy|automaton": {
-  "sha256": "e9f960de0784e331722ec44d5ad6d20d8c918a8b46851d9a108d4148276c5cdc",
+  "sha256": "e382e0d2b2e9ceb0ef02538e5573377400caea185240000628f294d6bef11753",
   "problems": []
  },
  "dawtool/example-140.als|heavy|breakcore": {
-  "sha256": "dd95ff98cddfddf6b56fe1114c18174a3e0dd9194086e261658e2b5a42dee2fa",
+  "sha256": "bec02198fac0746906cc517b1cca1d4a9160fbcaeee20301e4a83cd9a3d348d8",
   "problems": []
  },
  "dawtool/example-140.als|heavy|chaos": {
-  "sha256": "1272af839b4c2742a8b9c954829067d2d5f09d70d3f8f9e5630dc5915ff6c7ec",
+  "sha256": "136f236636139c6517bea3017422e46566e6fd10944673687d733273975e9536",
   "problems": []
  },
  "dawtool/example-140.als|heavy|drunk": {
-  "sha256": "812cea46fd2040ace38127df56a83198c9fa6886fa3504e9d715e2d82db3b8e2",
+  "sha256": "6d103ceb3bddc86b21966fd5e881d2d80291e709bd70d685e3b6a55d1ec7357a",
   "problems": []
  },
  "dawtool/example-140.als|heavy|euclid": {
-  "sha256": "a97972ce8d5ec92629d6ce87d932d8ba154def163f294fd7f327651dfac1e946",
+  "sha256": "d1b158e59376f8351bab22f6c4a83549453feaff1504ab672a7c6c5f085d7157",
   "problems": []
  },
  "dawtool/example-140.als|heavy|golden": {
-  "sha256": "5c9a7b3d6bd9690f83d70f625f0256e49aaec360f2bb2c7435dcff32ee355386",
+  "sha256": "85192f32012cdb42c8c2320ff1ffa36fdd2fbf9dc34178e4ef7d9c2bbffc18bf",
   "problems": []
  },
  "dawtool/example-140.als|heavy|weather": {
-  "sha256": "007d23e8243882a60367d6d02219d0439a68f05590b35866959ae3b0e995c688",
+  "sha256": "7dc6f865cc7ea06298eca17670fed0b42a739929cfdbd7f0987225b815fdd035",
   "problems": []
  },
  "dawtool/example-140.als|heavy|white": {
-  "sha256": "12e64faa788d8dd58e0c67f85a054356288ca968afd3ab330d2ba881b5991617",
+  "sha256": "dba3ddd758eaff1047123fc4fbcda4595c6ca31748ae104511d9224789b7fb77",
   "problems": []
  },
  "dawtool/live8-patch-markers-auto.als|default|automaton": {
@@ -1696,35 +1696,35 @@
   "problems": []
  },
  "dawtool/live8-patch-markers-auto.als|heavy|automaton": {
-  "sha256": "7f0a86ed1903f11cbe452d834e482b44405d3822690cbdccd0449ec5987c3f42",
+  "sha256": "ab0876b984a553347d85ff292a9a7855625105e05e8a898c63750622f3aa7e00",
   "problems": []
  },
  "dawtool/live8-patch-markers-auto.als|heavy|breakcore": {
-  "sha256": "f769183957c472b9013beb5ad40a841e7efb3bf3576f6c9b7c4833fc29d998bc",
+  "sha256": "e0ca54e041f9f922f444beda56e29a235c28439e7d6d7b2a1d255c41d468e9cd",
   "problems": []
  },
  "dawtool/live8-patch-markers-auto.als|heavy|chaos": {
-  "sha256": "7a2fd0d3f211aed97d51796ff5566e2dc534dbc027f6688f894e762008ab3f90",
+  "sha256": "c1307e2376deb3793bcab686ec10a20c4dee1714cb4ebef31943413a27e5aac4",
   "problems": []
  },
  "dawtool/live8-patch-markers-auto.als|heavy|drunk": {
-  "sha256": "aa2af437d138729f56cd871f8b3c0265ed85573fe6970db07d9e3f1fe10f4189",
+  "sha256": "1519ec2cbc0307a92d21b8d3d74817cd0810e3bbd28161076231c3a97087f689",
   "problems": []
  },
  "dawtool/live8-patch-markers-auto.als|heavy|euclid": {
-  "sha256": "eff275d834081d2a70b1ff098be0eb28701ec899585561ce758774388696e1c6",
+  "sha256": "7dca43287486672d818a08af65fd26b9050712f2cfbff7521a99e6ba6276a611",
   "problems": []
  },
  "dawtool/live8-patch-markers-auto.als|heavy|golden": {
-  "sha256": "3fe13ca6a180803620398c15b669dc73575e6394f87ea537ee7538ada10d18b9",
+  "sha256": "e12e9db06ec69e8624e18942d68d096169009176b4a2fcd364b2dcf2a55facd1",
   "problems": []
  },
  "dawtool/live8-patch-markers-auto.als|heavy|weather": {
-  "sha256": "e7e2d46b89ce8261514466f4dc1512a48ece2a37c6af71b12a29414c27db15d5",
+  "sha256": "8878c33f807246db9228a2b1c66b965d7f34947765e045345ab04608228dedcc",
   "problems": []
  },
  "dawtool/live8-patch-markers-auto.als|heavy|white": {
-  "sha256": "18ab15f2c1ce42de5c555ae4fffda702196746d984d1c99555da0415df527803",
+  "sha256": "77d2987f5d433eeb1f303db2cba049b5290ebc69b8a84e5cd6584f2b9d27e6c5",
   "problems": []
  },
  "dawtool/live9-patch-2-0point.als|default|automaton": {
@@ -1792,35 +1792,35 @@
   "problems": []
  },
  "dawtool/live9-patch-2-0point.als|heavy|automaton": {
-  "sha256": "fecd1c931d2557392e442f70492e7952d076d54eacd12a11d239af751bb4ef77",
+  "sha256": "1252cc3e38c367e35ce0b57b31de81f35511a17aa254b4f7c4f12f169564c4fd",
   "problems": []
  },
  "dawtool/live9-patch-2-0point.als|heavy|breakcore": {
-  "sha256": "45a2c1300b9a89811675fe9d35c1bfe0c065f46dd549548d56fa02bc272a2e4a",
+  "sha256": "c06e6219b55d7464de6aeabfe638cc2a58ee54296bf2aa3127332bc784003674",
   "problems": []
  },
  "dawtool/live9-patch-2-0point.als|heavy|chaos": {
-  "sha256": "0c21e465b133100d7ca50717136ba96339aef479f52e30118acabc6b47806782",
+  "sha256": "6749580647736b7b0b2c717a0b1d2e4732b90e90609ecb22080b09c73edcfa20",
   "problems": []
  },
  "dawtool/live9-patch-2-0point.als|heavy|drunk": {
-  "sha256": "1c4b0e37883295c200f1eaf5d32dc0878fdec858b1cb10990b0950244009ea02",
+  "sha256": "9725af9c6c2b4f84ad627790b1e046989ffd04916f55bc7d309baef286795a86",
   "problems": []
  },
  "dawtool/live9-patch-2-0point.als|heavy|euclid": {
-  "sha256": "f5513d333c87735e77c9782f92e9d97becc26c5347d1de119e5dd88b6b1a56c0",
+  "sha256": "46d2c3db5a600be285f1c204b2eeeba24a9c92399e4705875d4855904ff951a1",
   "problems": []
  },
  "dawtool/live9-patch-2-0point.als|heavy|golden": {
-  "sha256": "286e3330e08a06f831d4d34737155dfe2ebe4ef92e2f92e5e5969f93bba3267d",
+  "sha256": "4e97e59d2639b31e0faa2b84ee29d82f34a938403540e7795465db75d719f570",
   "problems": []
  },
  "dawtool/live9-patch-2-0point.als|heavy|weather": {
-  "sha256": "79e7c96841707b45fb7f14d873f6aa4cbaf1efcd923f39daf962f541330c053c",
+  "sha256": "03b2f7fc65053867f909909e94a704c56970464e07f10ce0079fd6b49b9967de",
   "problems": []
  },
  "dawtool/live9-patch-2-0point.als|heavy|white": {
-  "sha256": "ba0b5a1534494dc16bc54f205743ebf526b5a702021162a53357ae98840152d9",
+  "sha256": "a3542cb93a8572f9fe3241b8699b01a405e7bc0984461457f78414f341f4b7f1",
   "problems": []
  },
  "synth/L11-auto.als|default|automaton": {
@@ -1888,35 +1888,35 @@
   "problems": []
  },
  "synth/L11-auto.als|heavy|automaton": {
-  "sha256": "b5d663e504bc145d7df56d911128501893237f2306aea8ffe3dcecc0c69d8191",
+  "sha256": "de9ae00a92e6989ae5dc457a02712d742a4d8fdc9d5c18c8d77d9c552472ea29",
   "problems": []
  },
  "synth/L11-auto.als|heavy|breakcore": {
-  "sha256": "36c4e2baae9ad95291851b55e1436a13236fb051d5b517849f773e66cbb1b393",
+  "sha256": "4ea355912a4280684b8f8fe4c1e5221d51a5a2323b921e159a257173ce9d9910",
   "problems": []
  },
  "synth/L11-auto.als|heavy|chaos": {
-  "sha256": "0e9100034646102c9778c277095ec89f8345f02e9b27f3e2994c46825bacfd95",
+  "sha256": "539b4786e1fbec25afa6777f065e6747754417bca3b42e85d5b4b3fd427fa868",
   "problems": []
  },
  "synth/L11-auto.als|heavy|drunk": {
-  "sha256": "52de69089d28e4b5a6206183e55661cf91f23f142406be3f9221b9b28b6988a6",
+  "sha256": "ca1343a008c9d9613db9f7a3592a21d11a2c880f614321be35e8e98f5f827148",
   "problems": []
  },
  "synth/L11-auto.als|heavy|euclid": {
-  "sha256": "6e10663a6aa2a903381ab8bded902ff74a6b7584e4929939df428ae19005f3f8",
+  "sha256": "c7654add1ff326f3f8970eba3d39a0009498d26369c57c65d5a040c3d3786c5c",
   "problems": []
  },
  "synth/L11-auto.als|heavy|golden": {
-  "sha256": "04dd778de75aaaceb31754d333697c7d133bb45d39750b90e71155783e686d05",
+  "sha256": "217021ed409f560978660b235033727e318580b917aa9f0adb2f884941cd5635",
   "problems": []
  },
  "synth/L11-auto.als|heavy|weather": {
-  "sha256": "1bfac67d283eaa3d1f569da4cf36311cd82d42358b7599675387fce1174880fe",
+  "sha256": "a7da8367ef6ca9cd0646e186d0db26b75a2fa1db3957ffa01d9b7a827d04da51",
   "problems": []
  },
  "synth/L11-auto.als|heavy|white": {
-  "sha256": "def053d71c3a51caff6b7388d311a607b1020957b4ed78f9352a59971c3f084c",
+  "sha256": "d180cb21debc0eb53817e379f55035f6e724d6770834c93e6ff13771acf9da2b",
   "problems": []
  },
  "synth/L9-auto.als|default|automaton": {
@@ -1984,35 +1984,35 @@
   "problems": []
  },
  "synth/L9-auto.als|heavy|automaton": {
-  "sha256": "72d49355d56126cdf9691c4538ec21c33152f5dc0757a07339e09249e8004559",
+  "sha256": "c84735f101c692cbe038877232d75e0375cde03c9ae1def351f5bf3fd9d7659b",
   "problems": []
  },
  "synth/L9-auto.als|heavy|breakcore": {
-  "sha256": "06b969c7574b83ae4e4b1a059abea3acf94d00525904b8c6d5e3f5a6293f92cd",
+  "sha256": "7dbca3e1cd5a548b2b040938f5d97bf4954e9def13575fa8edc201f9e28ef2b1",
   "problems": []
  },
  "synth/L9-auto.als|heavy|chaos": {
-  "sha256": "622f05c9c7aec3f614353ccfbf8993029f93f7bdb3cfd86e23b2df09ae7664a8",
+  "sha256": "487df61be94589c0bd89fcb4915c241b4d4d2eb45df2634a719f30824bed0cc7",
   "problems": []
  },
  "synth/L9-auto.als|heavy|drunk": {
-  "sha256": "d2f9ca2182d4f0a28adc327139d0539fd1b4a999c68674c0a1a13d57a3867728",
+  "sha256": "18dcdab562d17b7b466d4b998ce81d23c359c7950cdbb173355f49822e00d4be",
   "problems": []
  },
  "synth/L9-auto.als|heavy|euclid": {
-  "sha256": "5f1058fdd68cf6c38ff4311f43040975b397668c6a6bd547e4bcd5c1cfe34037",
+  "sha256": "63de0548dd0bf5c11e1fbae19ed6de7d1e38887a8c260ef083407d2aefb79e1f",
   "problems": []
  },
  "synth/L9-auto.als|heavy|golden": {
-  "sha256": "122a0bdef050683c32b3b96cc4c22bce19e176ac75ede82670d2ea2159e04b2c",
+  "sha256": "6759372d19ec7ca5b751a27a9c3241ecad26829e3e412e99adb0f58915a60f1f",
   "problems": []
  },
  "synth/L9-auto.als|heavy|weather": {
-  "sha256": "ea23829bfd983007a44395100203bd7a4c300d8e3688eea3da24c31eccf2ba3c",
+  "sha256": "21283fbb65a21038107a7988e5551286c35480b360deabb76d274207d5c3bedb",
   "problems": []
  },
  "synth/L9-auto.als|heavy|white": {
-  "sha256": "19965429d9f7ab7db1056a500bea95400c062af94c29d57dfdfb3f66dc0e90dd",
+  "sha256": "358054b4c2d0b6f7650aba316171b290feeca9874a354f1064994011ede9ef4d",
   "problems": []
  }
 }
