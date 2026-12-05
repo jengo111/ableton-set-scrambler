@@ -153,7 +153,7 @@
       <span class="field">Shape</span><div id="pashape"></div>
       <span class="field">Change on</span><div id="paevery"></div>
       <label class="sl" style="margin-top:6px"><span>Density of changes</span><output></output><input type="range" min="0" max="100" data-k="pauto.density" data-f="pct"></label>
-      <p class="hint">Switches flip on and off and choice lists jump between their options. Parameters mapped to a rack macro can’t be automated in Live, so they’re listed but can’t be picked.</p>
+      <p class="hint">Switches flip on and off and choice lists jump between their options. Parameters mapped to a rack macro can’t be automated in Live, so they’re listed but can’t be picked. Everything skips bypass, lookahead, oversampling, feedback and freeze controls; pick those by hand if you want them.</p>
     </fieldset>
     <fieldset class="box" data-op="tempo"><legend></legend>
       <div class="hd"><div><h3>Tempo automation</h3><p>Ramps and jumps driven by the algorithm</p></div><label class="sw"><input type="checkbox" data-k="tempo.on" aria-label="Tempo automation on"><span></span></label></div>
@@ -848,6 +848,10 @@ function demoExtras(m) {
 }
 
 /* ---------- the parameter picker ---------- */
+/* "Everything" leaves these out; they can still be picked by hand. Random bypass, lookahead and
+   oversampling switches change a device's processing or latency while the set plays, and feedback
+   or freeze driven to the top can build up until a device or plugin fails. */
+const RISKY = /bypass|look ?ahead|oversampl|hi(gh)? ?quality|feed ?back|freeze/i;
 const SEL = new Set(),
   OPEN = new Set();
 let CURM = null,
@@ -996,7 +1000,7 @@ function pickerEvents() {
             for (const p of d.params) {
               if (p.mapped) continue;
               if (
-                k === 'all' ||
+                (k === 'all' && !RISKY.test(p.name)) ||
                 (k === 'automated' && p.points) ||
                 (k === 'switches' && d.label !== 'Mixer' && p.name === 'On' && p.kind === 'bool')
               )
